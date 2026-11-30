@@ -1,0 +1,40 @@
+diff --git a/lib/bank/client.ts b/lib/bank/client.ts
+index 60715c4..f39434d 100644
+--- a/lib/bank/client.ts
++++ b/lib/bank/client.ts
+@@ -169,31 +169,16 @@ export const SESSION_EXPIRED_EVENT = "caixadecredito:session-expired";
+  * worth stealing from storage.
+  */
+ let accessToken: string | null = null;
+-let refreshing: Promise<boolean> | null = null;
+ 
+ export function setAccessToken(token: string | null) {
+   accessToken = token;
+ }
+ 
+ async function refresh(): Promise<boolean> {
+-  // A backend with no refresh route answers this with a 404, which reads
+-  // the same as a refusal here: the session is over and the shell sends
+-  // the customer to sign in. That is the right outcome either way.
+-  refreshing ??= fetch(`${API_URL}/v1/auth/refresh`, {
+-    method: "POST",
+-    credentials: "include",
+-  })
+-    .then(async (res) => {
+-      if (!res.ok) return false;
+-      const body = (await res.json()) as { accessToken: string };
+-      accessToken = body.accessToken;
+-      return true;
+-    })
+-    .catch(() => false)
+-    .finally(() => {
+-      refreshing = null;
+-    });
+-  return refreshing;
++  // The current backend does not expose a verified refresh route. Do not
++  // probe `/v1/auth/refresh`: a 404 is not a session-renewal contract.
++  // Reloads therefore end the in-memory session and the shell signs in again.
++  return false;
+ }
+ 
+ type Options = {

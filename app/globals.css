@@ -1,0 +1,1611 @@
+@import "tailwindcss";
+
+@theme {
+  /* ---- Brand ----------------------------------------------------------
+     Coral is Caixa de Crédito's primary. It is bright enough that white text fails
+     on it (~2.6:1), so solid coral surfaces take ink text, see Button.
+     coral-deep is the variant for coral-as-text on light grounds.
+  */
+  --color-coral: #ff7a45;
+  --color-coral-deep: #d24a22;
+  --color-coral-lit: #ff9a6d;
+
+  /* ---- Surfaces -------------------------------------------------------
+     Three tones carry the page rhythm: canvas → lifted → ink.
+     Never pure white as a page ground; the canvas is warm putty.
+  */
+  --color-canvas: #f3f0ee;
+  --color-lifted: #fcfbfa;
+  --color-ink: #141413;
+  --color-ink-soft: #565656;
+  --color-slate: #696969;
+  --color-dust: #d1cdc7;
+  --color-line: #ded8d2;
+  /* Cream-on-cream, for ghost watermark headlines */
+  --color-whisper: #e8e2da;
+
+  /* Section tints, all warmed to sit on the canvas */
+  --color-blush: #f7e2d8;
+  --color-butter: #f6ebd2;
+  --color-sky: #dfe7f2;
+  --color-mint: #dfeae2;
+  --color-lilac: #e7e2ef;
+
+  /* ---- Money states ----------------------------------------------------
+     Online banking needs words the marketing site never did: money in,
+     something wrong, something waiting. Each is a deep ink that clears
+     4.5:1 on canvas and on lifted, paired with the tint it sits on when
+     it needs a ground. None of them is ever used for decoration.
+  */
+  --color-credit: #1f6e43;
+  --color-alert: #b3261e;
+  --color-caution: #8a5300;
+  /* The guide's link blue, for inline links inside running text only */
+  --color-link: #3860be;
+  /* Mastercard's consent orange. Reserved for the moment a customer
+     agrees to something with legal weight: key facts, a Direct Debit
+     Guarantee. Never a call to action. */
+  --color-signal: #cf4500;
+
+  --font-sans: var(--font-dm-sans), ui-sans-serif, system-ui, sans-serif;
+
+  /* ---- Type -----------------------------------------------------------
+     Tracking is size-specific, never one value for everything: large text
+     reads too loose as it grows, so it tightens; small text opens up
+     slightly for legibility. Leading moves inversely to size, tight on
+     display, comfortable on body.
+
+     Every step is fluid, and every one is built the same way: the lower
+     bound is the size at 375px, the upper bound is the size at 1024px,
+     and the middle term is the line between them. So the scale shrinks
+     on a phone and arrives at exactly the desktop sizes it always had
+     by the time there is a tablet's width to fill.
+
+     Three of these used to be fixed, which is what made small screens
+     feel shouted at: h3, lead and body held their desktop size all the
+     way down while display and h2 came in around them, so the intervals
+     between the steps collapsed and a card heading ended up nearly the
+     size of the section title above it.
+  */
+  --text-display: clamp(2rem, 0.84rem + 4.93vw, 4rem);
+  --text-display--line-height: 1.05;
+  --text-display--letter-spacing: -0.03em;
+  --text-h2: clamp(1.4rem, 0.91rem + 2.1vw, 2.25rem);
+  --text-h2--line-height: 1.16;
+  --text-h2--letter-spacing: -0.022em;
+  --text-h3: clamp(1.25rem, 1.1rem + 0.62vw, 1.5rem);
+  --text-h3--line-height: 1.28;
+  --text-h3--letter-spacing: -0.015em;
+  --text-lead: clamp(1rem, 0.93rem + 0.31vw, 1.125rem);
+  --text-lead--line-height: 1.5;
+  --text-lead--letter-spacing: -0.005em;
+  /* Body stops at 15px rather than going further. Below that, running
+     text on a phone starts costing more in squinting than it gives back
+     in lines fitted on screen. */
+  --text-base: clamp(0.9375rem, 0.9rem + 0.16vw, 1rem);
+  --text-base--line-height: 1.55;
+  --text-sm: clamp(0.8125rem, 0.78rem + 0.16vw, 0.875rem);
+  --text-sm--line-height: 1.5;
+  /* Small text opens up rather than tightening */
+  --text-sm--letter-spacing: 0.005em;
+
+  /* ---- Radius ---------------------------------------------------------
+     Deliberately skips the 8–12px middle ground: small, medium-large,
+     or full pill. Nothing in between.
+  */
+  --radius-chip: 6px;
+  --radius-btn: 20px;
+  --radius-card: 40px;
+  --radius-pill: 999px;
+
+  /* Separation on the page is a hairline or a fill, never a glow. The two
+     exceptions are surfaces that genuinely sit above the page, dialogs
+     and menus, and they take the guide's atmospheric shadows: a wide,
+     faint halo rather than a drop, so they read as lifted without a
+     hard edge anywhere. */
+  --shadow-float: 0 4px 24px 0 rgb(0 0 0 / 0.04);
+  --shadow-lift: 0 24px 48px 0 rgb(0 0 0 / 0.08), 0 2px 6px 0 rgb(0 0 0 / 0.04);
+
+  --ease-out-soft: cubic-bezier(0.2, 0.7, 0.3, 1);
+  /* Front-loaded curve for surfaces that travel a long way: most of
+     the distance is covered early, so a 500ms panel reads as instant. */
+  --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
+  /* Harder out-curve, for short moves where the eye should see the
+     thing land rather than watch it slide.
+
+     Only for short ones. It covers about 87% of the distance in the
+     first third, which over 200ms is a snap and over 500ms is 300ms of
+     drift through the last two pixels: the same curve reads as crisp or
+     as sluggish depending entirely on what it is attached to. Anything
+     longer than a panel gets `--ease-out-soft`, whose tail is shorter. */
+  --ease-out-strong: cubic-bezier(0.23, 1, 0.32, 1);
+  /* For something already on screen changing position. Movement wants
+     acceleration at both ends; an arrival does not. */
+  --ease-move: cubic-bezier(0.77, 0, 0.175, 1);
+
+  /* ---- Duration -------------------------------------------------------
+     Matched to how far a thing travels and how often it is seen. A hover
+     tint has no distance to cover and should land on the same frame as
+     the pointer. Interface motion stays under 300ms, past which it stops
+     reading as a response and starts reading as a wait.
+
+     `reveal` is the only one over that ceiling, and not by much. It is
+     editorial and seen once per section, but it still has to be over
+     before a fast scroll reaches it.
+
+     `reveal-fade` is deliberately shorter than `reveal`. Opacity lands
+     well before the travel does, so the block is solid while it is
+     still settling the last couple of pixels. Running both to the same
+     end makes the whole thing read as slower than it is.
+  */
+  --dur-tap: 140ms;
+  --dur-hover: 200ms;
+  --dur-panel: 280ms;
+  --dur-reveal: 380ms;
+  --dur-reveal-fade: 240ms;
+
+  /* Minimum comfortable hit area */
+  --size-tap: 2.75rem;
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    -webkit-text-size-adjust: 100%;
+  }
+
+  /* Chrome's default is a wide slab down the side of a banking app. This
+     keeps it thin and lets it take the ink at a low tint, so it is there
+     when you reach for it and quiet when you do not. */
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: color-mix(in oklab, var(--color-ink) 22%, transparent)
+      transparent;
+  }
+
+  ::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+  }
+
+  ::-webkit-scrollbar-track {
+    background: transparent;
+  }
+
+  ::-webkit-scrollbar-thumb {
+    background-color: color-mix(in oklab, var(--color-ink) 22%, transparent);
+    border-radius: 999px;
+  }
+
+  ::-webkit-scrollbar-thumb:hover {
+    background-color: color-mix(in oklab, var(--color-ink) 38%, transparent);
+  }
+
+  body {
+    background-color: var(--color-canvas);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+    /* 450 is load-bearing: softer than 500, firmer than 400 */
+    font-weight: 450;
+    font-size: var(--text-base);
+    line-height: 1.55;
+    /* Let the variable face pick the right optical cut per size */
+    font-optical-sizing: auto;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* Hierarchy is weight + size + leading as a set, not size alone */
+  h1,
+  h2,
+  h3,
+  h4 {
+    font-weight: 500;
+    text-wrap: balance;
+  }
+
+  p {
+    text-wrap: pretty;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-coral-deep);
+    outline-offset: 3px;
+    border-radius: 4px;
+  }
+
+  ::selection {
+    background: var(--color-coral);
+    color: var(--color-ink);
+  }
+}
+
+@layer utilities {
+  .tnum {
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* The eyebrow is the only uppercase scale on the page */
+  .eyebrow {
+    font-size: clamp(0.75rem, 0.68rem + 0.31vw, 0.875rem);
+    line-height: 1;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    font-weight: 700;
+  }
+
+  /* Running text stays near 65 characters */
+  .measure {
+    max-width: 65ch;
+  }
+
+  .measure-tight {
+    max-width: 46ch;
+  }
+
+  /* Anything interactive clears a comfortable hit area */
+  .tap {
+    min-height: var(--size-tap);
+    min-width: var(--size-tap);
+  }
+
+  /* The header's scrolled state. It lives here rather than beside the
+     rest of the header's motion in the components layer, because it
+     overrides `bg-lifted/72`, and layer order is settled before
+     specificity is: a components rule cannot beat a utility. */
+  .header-pill[data-scrolled="true"] {
+    background-color: color-mix(in oklab, var(--color-lifted) 92%, transparent);
+    border-color: var(--color-dust);
+  }
+}
+
+@layer components {
+  /* ---- Mobile navigation sheet ---------------------------------------
+     The panel unfurls downward from beneath the header pill: a clip-path
+     inset whose bottom edge starts fully closed carrying the card radius,
+     then flattens as it travels. It reads as one surface being drawn out
+     of the chrome rather than a box fading in on top of the page.
+
+     The sheet stays mounted so the exit animates too. `visibility` is
+     held open by a delay matching the exit, then drops so the panel stops
+     taking pointer and assistive-tech attention while closed.
+  */
+  .nav-sheet {
+    visibility: hidden;
+    pointer-events: none;
+    clip-path: inset(
+      0 0 100% 0 round 0 0 var(--radius-card) var(--radius-card)
+    );
+    /* Leaving is quicker than arriving: the system responding, not deciding */
+    transition:
+      clip-path 300ms var(--ease-drawer),
+      visibility 0s linear 300ms;
+  }
+
+  .nav-sheet[data-open="true"] {
+    visibility: visible;
+    pointer-events: auto;
+    clip-path: inset(0 0 0 0 round 0 0 0 0);
+    transition:
+      clip-path 500ms var(--ease-drawer),
+      visibility 0s;
+  }
+
+  /* Rows rise into the opening panel on a short stagger, `--i` set per row
+     in source order. Only transform and opacity move, so the sheet stays
+     on the compositor. On the way out the stagger is dropped, so the
+     content clears before the panel has finished retracting. */
+  .nav-sheet-row {
+    opacity: 0;
+    transform: translateY(14px);
+    transition:
+      opacity 180ms ease,
+      transform 180ms var(--ease-out-soft);
+  }
+
+  .nav-sheet[data-open="true"] .nav-sheet-row {
+    opacity: 1;
+    transform: none;
+    transition-duration: 380ms;
+    transition-delay: calc(var(--i, 0) * 24ms + 60ms);
+  }
+
+  /* ---- Menu icon ------------------------------------------------------
+     Three rules that fold into a cross, rather than two icons swapped.
+     The outer pair translate onto the centre line first, then rotate
+     about it; the middle rule collapses along its own length.
+
+     Order matters, and it is the opposite of how the list reads: the
+     rightmost function is applied to the element first. `rotate` has to
+     be written first so that `translateY` happens first, putting the bar
+     on the centre line, which is also the transform origin, before it
+     turns. Written the other way round each bar pivots while it is still
+     5px off the line, which swings it out sideways and lands the two
+     crossing points 3.5px right of centre and 2px apart from each other.
+  */
+  .menu-icon-rule {
+    transform-box: view-box;
+    transform-origin: center;
+    transition:
+      transform 300ms var(--ease-out-soft),
+      opacity 150ms ease;
+  }
+
+  .menu-icon[data-open="true"] .menu-icon-top {
+    transform: rotate(45deg) translateY(5px);
+  }
+
+  .menu-icon[data-open="true"] .menu-icon-mid {
+    opacity: 0;
+    transform: scaleX(0.2);
+  }
+
+  .menu-icon[data-open="true"] .menu-icon-bot {
+    transform: rotate(-45deg) translateY(-5px);
+  }
+
+  /* ---- Arrival -------------------------------------------------------
+     Two vocabularies, and which one a thing gets says what kind of thing
+     it is.
+
+     Copy rises: a short lift and fade, the distance kept small enough
+     that the eye registers the arrival without tracking the travel.
+
+     Media is uncovered: a clip-path wipe up from the bottom edge, the
+     same move the mobile nav sheet makes. A photograph that fades in
+     reads as a page still loading; one that is wiped in reads as being
+     revealed, and the frame holds its full size throughout so nothing
+     reflows. The radius travels with the clip, or the corners square
+     off for the length of the wipe.
+
+     Both run once. A section that re-animates every time it passes the
+     fold turns scrolling back up into a light show.
+
+     The closed state is server-rendered, so three things have to be able
+     to cancel it or content could be left invisible: reduced motion, a
+     browser with no IntersectionObserver (see useInView), and a document
+     running with no scripting at all.
+  */
+  .reveal,
+  .reveal-item {
+    opacity: 0;
+    transform: translateY(14px);
+    transition:
+      opacity var(--dur-reveal-fade) ease-out,
+      transform var(--dur-reveal) var(--ease-out-soft);
+  }
+
+  .reveal[data-shown="true"] {
+    opacity: 1;
+    transform: none;
+    transition-delay: var(--reveal-delay, 0ms);
+  }
+
+  /* clip-path is not composited, so this repaints the whole frame on
+     every step of the travel. Fine on a still photograph, which is what
+     it is used on; not something to put on a surface with video behind
+     it while the page is also scrolling. */
+  .reveal-wipe {
+    clip-path: inset(0 0 100% 0 round var(--reveal-round, var(--radius-card)));
+    transition: clip-path var(--dur-reveal) var(--ease-out-soft);
+    transition-delay: var(--reveal-delay, 0ms);
+  }
+
+  .reveal-wipe[data-shown="true"] {
+    clip-path: inset(0 0 0 0 round var(--reveal-round, var(--radius-card)));
+  }
+
+  /* Members of a set are observed as one group and released in source
+     order, so a row reads across rather than each card deciding for
+     itself as it crosses the line, which on a horizontal row fires them
+     all at once anyway. 60ms is about the shortest gap that still reads
+     as a sequence, and a fourth card is already the point where a
+     stagger starts reading as lag rather than as rhythm. */
+  [data-shown="true"] .reveal-item {
+    opacity: 1;
+    transform: none;
+    transition-delay: calc(var(--i, 0) * 45ms);
+  }
+
+  /* ---- First paint ----------------------------------------------------
+     Above-the-fold copy has no scroll to wait for, so it is a keyframe on
+     load rather than an observer. `both` holds the opening frame through
+     the delay; without it a staged entrance shows everything at once for
+     a frame before it starts.
+
+     The headline is uncovered rather than faded, on the same logic as
+     the media wipe. The bottom inset overshoots so descenders and the
+     optical overshoot on round letterforms are not shaved off at the end
+     of the travel.
+  */
+  @keyframes enter-rise {
+    from {
+      opacity: 0;
+      transform: translateY(12px);
+    }
+  }
+
+  @keyframes enter-uncover {
+    from {
+      opacity: 0;
+      transform: translateY(0.12em);
+      clip-path: inset(0 0 100% 0);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+      clip-path: inset(0 0 -0.18em 0);
+    }
+  }
+
+  .enter,
+  .enter-uncover {
+    animation-duration: var(--dur-reveal);
+    animation-timing-function: var(--ease-out-soft);
+    animation-fill-mode: both;
+    animation-delay: var(--enter-delay, 0ms);
+  }
+
+  .enter {
+    animation-name: enter-rise;
+  }
+
+  .enter-uncover {
+    animation-name: enter-uncover;
+  }
+
+  /* ---- Disclosure -----------------------------------------------------
+     Height animated as a grid track, because `auto` is not an animatable
+     length and a fixed max-height is a guess that either clips a long
+     answer or coasts through empty space after a short one. The row owns
+     the travel, the child owns the overflow.
+  */
+  .disclosure {
+    display: grid;
+    grid-template-rows: 0fr;
+    opacity: 0;
+    /* Closing is quicker than opening: the system responding, not
+       deciding. The text also leaves first, so the row is empty by the
+       time it has finished retracting. */
+    transition:
+      grid-template-rows var(--dur-panel) var(--ease-out-soft),
+      opacity var(--dur-tap) ease;
+  }
+
+  .disclosure > * {
+    overflow: hidden;
+    /* Grid children floor at min-content without this, so a closed row
+       would still hold a line of text open. */
+    min-height: 0;
+  }
+
+  .disclosure[data-open="true"] {
+    grid-template-rows: 1fr;
+    opacity: 1;
+    /* Opening, the text fades in behind the travelling edge rather than
+       racing it down the page. */
+    transition:
+      grid-template-rows var(--dur-panel) var(--ease-out-soft),
+      opacity var(--dur-panel) ease var(--dur-tap);
+  }
+
+  /* ---- Mega-menu ------------------------------------------------------
+     Unfurls from the underside of the header pill: the same clip-path
+     move as the mobile sheet. The two menus are one object at different
+     widths, so they should not arrive by different means.
+
+     Entrance only. The panel unmounts on close, and keeping all three
+     groups mounted to animate an exit costs more than the exit is worth.
+  */
+  @keyframes menu-unfurl {
+    from {
+      clip-path: inset(0 0 100% 0 round var(--radius-card));
+    }
+    to {
+      clip-path: inset(0 0 0 0 round var(--radius-card));
+    }
+  }
+
+  .menu-panel {
+    animation: menu-unfurl var(--dur-panel) var(--ease-drawer) both;
+  }
+
+  /* Columns rise into the opening panel behind the unfurling edge, the
+     same way the mobile sheet's rows do. */
+  .menu-panel > * > * {
+    animation: enter-rise 320ms var(--ease-out-soft) both;
+    animation-delay: calc(var(--dur-panel) / 2);
+  }
+
+  /* ---- Account menu ----------------------------------------------------
+     The phone top bar's overflow. A small panel dropping out of the
+     button that opened it rather than the full-width unfurl the mega-menu
+     makes: this holds a handful of rows, not a sitemap. It grows from its
+     top-right corner, which is the edge it is anchored by, so it reads as
+     hinged to the button instead of floating free of it. */
+  .account-menu {
+    transform-origin: top right;
+    animation: account-menu-in 200ms var(--ease-out-soft) both;
+  }
+
+  @keyframes account-menu-in {
+    from {
+      opacity: 0;
+      transform: translateY(-6px) scale(0.96);
+    }
+  }
+
+  /* ---- Section switcher -----------------------------------------------
+     The filled segment is one surface that travels between the options
+     rather than a background switched off one button and on to another.
+     Switching backgrounds makes two things happen at once in two places;
+     moving one makes the selection an object you can follow, which is
+     the whole point of a control shaped like a physical switch.
+
+     The two segments are different words and so different widths, so the
+     thumb carries a measured width as well as a position: see the
+     measurement effect in SiteHeader. `width` is not a composited
+     property, but this is one out-of-flow element with no children, so
+     there is nothing under it to lay out again. Sizing it with `scaleX`
+     instead would be composited and would stretch the pill's end caps
+     into ellipses on the way across.
+  */
+  .switch-thumb {
+    position: absolute;
+    /* Clears the track's own 2px padding, top and bottom */
+    top: 0.125rem;
+    bottom: 0.125rem;
+    left: 0;
+    width: var(--switch-w, 0px);
+    translate: var(--switch-x, 0px) 0;
+    border-radius: var(--radius-pill);
+    background-color: var(--color-lifted);
+    transition:
+      translate var(--dur-panel) var(--ease-out-strong),
+      width var(--dur-panel) var(--ease-out-strong);
+  }
+
+  /* Until the first measurement lands there is nowhere to put it, and a
+     thumb that animates out of the top-left corner on load is worse than
+     one that is simply there. */
+  .switch-thumb:not([data-ready="true"]) {
+    opacity: 0;
+    transition: none;
+  }
+
+  /* ---- Header ---------------------------------------------------------
+     Once the page has moved under it the pill firms up: the material
+     goes more opaque and the hairline darkens a step, so the chrome
+     separates from whatever is scrolling beneath it. No shadow.
+     Separation on this site is a line or a fill, and a floating bar is
+     not the place to start making exceptions.
+  */
+  .header-pill {
+    transition:
+      background-color var(--dur-panel) ease,
+      border-color var(--dur-panel) ease;
+  }
+
+  /* ---- Self-drawing arc -----------------------------------------------
+     The arcs between the product portraits trace themselves as the
+     constellation comes into view, so the connection is drawn in front
+     of you rather than having already been made.
+
+     `pathLength="1"` normalises the path, so the dash figures are plain
+     fractions and nothing has to be measured per path at runtime.
+  */
+  .arc-draw path {
+    stroke-dasharray: 1;
+    stroke-dashoffset: 1;
+    transition: stroke-dashoffset 1100ms var(--ease-move);
+    transition-delay: var(--reveal-delay, 0ms);
+  }
+
+  [data-shown="true"] .arc-draw path {
+    stroke-dashoffset: 0;
+  }
+
+  /* ---- Arrow swap -----------------------------------------------------
+     The arrow leaves through the right edge and its replacement arrives
+     from the left, rather than one glyph nudging sideways and sliding
+     back. Two arrows in a masked box, offset by exactly their own width,
+     so it does not matter which one you were looking at.
+  */
+  .arrow-swap {
+    display: inline-flex;
+    overflow: hidden;
+  }
+
+  /* The pair sits half a width to the left, so the trailing arrow is the
+     one on screen at rest and the leading one is waiting off the left
+     edge. Sliding the pair back to 0 swaps them in a single move. */
+  .arrow-swap > * {
+    display: flex;
+    transform: translateX(-50%);
+    transition: transform var(--dur-panel) var(--ease-out-strong);
+  }
+
+  /* ---- Fill sweep -----------------------------------------------------
+     A solid control fills from the left on hover instead of cross-fading
+     between two colours. A crossfade puts both colours on screen at once
+     and passes through a muddy middle; a wipe never shows a colour that
+     is not in the palette.
+
+     The whole hovered state is drawn as a second copy of the control
+     laid over the first, and that copy is clipped. Everything that
+     changes therefore changes at one travelling edge.
+
+     Done the obvious way instead, with the fill on one layer and the
+     label and border cross-fading on their own clocks, three things
+     come apart: the label recolours across the half of the word the
+     fill has not reached, and the hairline, cross-fading over a
+     different duration, is left ringing the filled part in the colour
+     it is leaving. Which is visible in both directions, and is worse on
+     the way out, because the fill retreats while the border is still
+     catching up.
+
+     Hence `--sweep-edge`: the face reaches out to the border box, not
+     the padding box, so the fill covers the hairline as it passes
+     rather than stopping just inside it. Its radius has to grow by the
+     same amount or the corners cut inside the ones underneath.
+  */
+  .sweep {
+    position: relative;
+  }
+
+  .sweep-face {
+    position: absolute;
+    inset: calc(-1 * var(--sweep-edge, 0px));
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: inherit;
+    border-radius: var(--sweep-radius, inherit);
+    background-color: var(--sweep-fill);
+    color: var(--sweep-ink);
+    clip-path: inset(0 100% 0 0);
+    transition: clip-path var(--dur-panel) var(--ease-out-strong);
+  }
+
+  /* Keyboard focus gets the filled state too: the control should not
+     look different to the two ways of arriving at it. */
+  .sweep:focus-visible > .sweep-face {
+    clip-path: inset(0 0 0 0);
+  }
+
+  /* Touch reports a hover on tap, which leaves a control stuck in its
+     hovered state after the finger lifts. */
+  @media (hover: hover) and (pointer: fine) {
+    .sweep:hover > .sweep-face {
+      clip-path: inset(0 0 0 0);
+    }
+
+    /* Hovering anywhere on the control counts, not just the 20px the
+       arrow itself occupies, and a card carrying one picks it up too. */
+    a:hover .arrow-swap > *,
+    button:hover .arrow-swap > *,
+    .group:hover .arrow-swap > * {
+      transform: translateX(0);
+    }
+
+    /* A card answering the pointer by rising. Gated, or a tapped card on
+       a phone lifts and stays lifted until something else is tapped. */
+    .lift:hover {
+      translate: 0 -4px;
+    }
+  }
+
+  /* The lift travels on `translate`, not `transform`, because most of
+     the cards carrying it are also reveal targets and the reveal owns
+     `transform`. Two rules writing one property means the later one
+     wins outright, and the card loses its entrance.
+
+     The transitions still collide, since `transition` is a shorthand and
+     resets every longhand, so a card that is both states its list once.
+     Declared outside the hover query: a touch device does not get the
+     lift, but it does still get the entrance. */
+  .lift {
+    transition: translate var(--dur-hover) var(--ease-out-soft);
+  }
+
+  .reveal.lift,
+  .reveal-item.lift {
+    transition:
+      opacity var(--dur-reveal-fade) ease-out,
+      transform var(--dur-reveal) var(--ease-out-soft),
+      translate var(--dur-hover) var(--ease-out-soft);
+  }
+
+  /* ---- Underline ------------------------------------------------------
+     A rule drawn under a link on hover as a background layer rather than
+     a border, so it grows from the left and wraps with the text instead
+     of boxing it.
+  */
+  .underline-grow {
+    background-image: linear-gradient(currentColor, currentColor);
+    background-repeat: no-repeat;
+    background-position: 0 100%;
+    background-size: 0% 1px;
+    padding-bottom: 1px;
+    transition: background-size var(--dur-panel) var(--ease-out-strong);
+  }
+
+  .underline-grow:hover,
+  .underline-grow:focus-visible {
+    background-size: 100% 1px;
+  }
+
+  /* =====================================================================
+     Online banking
+     =====================================================================
+     The same vocabulary as the marketing site, spoken more quietly. A
+     customer opens this several times a day to check one number, so the
+     editorial entrances shrink to a few pixels, and anything repeated
+     often (switching tabs, opening the palette) does not animate at all.
+  */
+
+  /* ---- Screen arrival -------------------------------------------------
+     A screen's content rises a short way on arrival, keyed to the route
+     so it replays on navigation but not on a data refresh. Direct
+     children stagger, capped at six: past that a list reads as slow,
+     not as a sequence. */
+  @keyframes screen-rise {
+    from {
+      opacity: 0;
+      transform: translateY(8px);
+    }
+  }
+
+  .screen > * {
+    animation: screen-rise 320ms var(--ease-out-soft) both;
+    animation-delay: calc(min(var(--i, 0), 6) * 40ms);
+  }
+
+  .screen > :nth-child(1) {
+    --i: 0;
+  }
+  .screen > :nth-child(2) {
+    --i: 1;
+  }
+  .screen > :nth-child(3) {
+    --i: 2;
+  }
+  .screen > :nth-child(4) {
+    --i: 3;
+  }
+  .screen > :nth-child(5) {
+    --i: 4;
+  }
+  .screen > :nth-child(n + 6) {
+    --i: 5;
+  }
+
+  /* Rows in a list arrive the same way, closer together */
+  .row-in {
+    animation: screen-rise 280ms var(--ease-out-soft) both;
+    animation-delay: calc(min(var(--i, 0), 10) * 22ms);
+  }
+
+  /* ---- Loading --------------------------------------------------------
+     A skeleton is the shape of what is coming in the colour of the page,
+     with a sheen crossing it so it reads as working rather than broken.
+     Warm, like everything else: a grey skeleton on putty looks like dirt. */
+  @keyframes sheen {
+    to {
+      transform: translateX(100%);
+    }
+  }
+
+  .skeleton {
+    position: relative;
+    overflow: hidden;
+    border-radius: var(--radius-chip);
+    background-color: color-mix(in oklab, var(--color-ink) 6%, transparent);
+  }
+
+  .skeleton::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    transform: translateX(-100%);
+    background: linear-gradient(
+      90deg,
+      transparent,
+      color-mix(in oklab, var(--color-lifted) 70%, transparent),
+      transparent
+    );
+    animation: sheen 1.4s var(--ease-move) infinite;
+  }
+
+  /* Thin progress bar along the top edge while a route loads */
+  @keyframes route-progress {
+    0% {
+      transform: scaleX(0);
+    }
+    40% {
+      transform: scaleX(0.6);
+    }
+    100% {
+      transform: scaleX(0.92);
+    }
+  }
+
+  .route-progress {
+    transform-origin: left;
+    animation: route-progress 1.6s var(--ease-out-soft) both;
+  }
+
+  /* ---- Rail indicator -------------------------------------------------
+     The marker behind the current screen in the side rail is one surface
+     that travels between items, the vertical twin of the header's section
+     switcher. Moving one thing says "you went from there to here"; two
+     backgrounds swapping says nothing about where you came from. */
+  .rail-thumb {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 0;
+    height: var(--rail-h, 0px);
+    translate: 0 var(--rail-y, 0px);
+    border-radius: var(--radius-pill);
+    background-color: var(--color-ink);
+    transition:
+      translate var(--dur-panel) var(--ease-out-strong),
+      height var(--dur-panel) var(--ease-out-strong),
+      opacity var(--dur-hover) ease;
+  }
+
+  .rail-thumb:not([data-ready="true"]) {
+    opacity: 0;
+    transition: none;
+  }
+
+  /* ---- Dialogs and sheets ---------------------------------------------
+     Native <dialog>, so focus is trapped, Escape closes and the page
+     behind goes inert without any of it being rebuilt by hand. The exit
+     animates too: `display` and `overlay` are held for the length of the
+     transition with allow-discrete, and @starting-style gives the
+     entrance a first frame to travel from. A browser without them gets
+     the dialog without the travel, which is the right way to degrade.
+
+     Dialogs and centered sheets scale up from 0.96 in the middle of the
+     screen; a bottom sheet is pinned to the edge and slides up instead. */
+  .dialog {
+    opacity: 0;
+    scale: 0.96;
+    transition:
+      opacity var(--dur-hover) ease,
+      scale var(--dur-panel) var(--ease-out-strong),
+      display var(--dur-panel) allow-discrete,
+      overlay var(--dur-panel) allow-discrete;
+  }
+
+  .dialog[open] {
+    opacity: 1;
+    scale: 1;
+  }
+
+  @starting-style {
+    .dialog[open] {
+      opacity: 0;
+      scale: 0.96;
+    }
+  }
+
+  .dialog::backdrop,
+  .sheet::backdrop {
+    background-color: rgb(20 20 19 / 0);
+    backdrop-filter: blur(0);
+    transition:
+      background-color var(--dur-panel) ease,
+      backdrop-filter var(--dur-panel) ease,
+      display var(--dur-panel) allow-discrete,
+      overlay var(--dur-panel) allow-discrete;
+  }
+
+  .dialog[open]::backdrop,
+  .sheet[open]::backdrop {
+    background-color: rgb(20 20 19 / 0.32);
+    backdrop-filter: blur(3px);
+  }
+
+  @starting-style {
+    .dialog[open]::backdrop,
+    .sheet[open]::backdrop {
+      background-color: rgb(20 20 19 / 0);
+      backdrop-filter: blur(0);
+    }
+  }
+
+  .sheet {
+    opacity: 0;
+    scale: 0.96;
+    transition:
+      opacity var(--dur-hover) ease,
+      scale var(--dur-panel) var(--ease-out-strong),
+      display var(--dur-panel) allow-discrete,
+      overlay var(--dur-panel) allow-discrete;
+  }
+
+  .sheet[open] {
+    opacity: 1;
+    scale: 1;
+  }
+
+  @starting-style {
+    .sheet[open] {
+      opacity: 0;
+      scale: 0.96;
+    }
+  }
+
+  /* A bottom sheet is pinned to the edge by margin, so it slides up
+     from there rather than scaling. Same discrete-function exit as above. */
+  .sheet-bottom {
+    opacity: 0;
+    transform: translateY(100%);
+    will-change: transform;
+    transition:
+      opacity var(--dur-hover) ease,
+      transform var(--dur-panel) var(--ease-out-strong),
+      display var(--dur-panel) allow-discrete,
+      overlay var(--dur-panel) allow-discrete;
+  }
+
+  .sheet-bottom[open] {
+    opacity: 1;
+    transform: none;
+  }
+
+  @starting-style {
+    .sheet-bottom[open] {
+      opacity: 0;
+      transform: translateY(100%);
+    }
+  }
+
+  /* The drawer dims without blurring: fading a blur under a sliding
+     sheet repaints every frame and reads as a stutter on phones, so it
+     keeps the dim and drops the frost. */
+  .sheet-bottom::backdrop {
+    backdrop-filter: none;
+    transition:
+      background-color var(--dur-panel) ease,
+      display var(--dur-panel) allow-discrete,
+      overlay var(--dur-panel) allow-discrete;
+  }
+
+  .sheet-bottom[open]::backdrop {
+    background-color: rgb(20 20 19 / 0.32);
+    backdrop-filter: none;
+  }
+
+  @starting-style {
+    .sheet-bottom[open]::backdrop {
+      background-color: rgb(20 20 19 / 0);
+    }
+  }
+
+  /* ---- Toasts ---------------------------------------------------------
+     Arrive from the bottom edge and leave the way they came, faster. The
+     countdown bar shrinks with the time left, and hovering holds it:
+     a message should not vanish while it is being read. */
+  @keyframes toast-in {
+    from {
+      opacity: 0;
+      transform: translateY(16px) scale(0.98);
+    }
+  }
+
+  .toast {
+    animation: toast-in var(--dur-panel) var(--ease-out-strong) both;
+    transition:
+      opacity 180ms ease,
+      transform 180ms ease;
+  }
+
+  .toast[data-leaving="true"] {
+    opacity: 0;
+    transform: translateY(8px) scale(0.98);
+  }
+
+  @keyframes toast-clock {
+    from {
+      transform: scaleX(1);
+    }
+    to {
+      transform: scaleX(0);
+    }
+  }
+
+  .toast-clock {
+    transform-origin: left;
+    animation: toast-clock var(--toast-ms, 5000ms) linear both;
+  }
+
+  .toast:hover .toast-clock {
+    animation-play-state: paused;
+  }
+
+  /* ---- Switch ----------------------------------------------------------
+     The thumb travels on a slight overshoot so it lands rather than
+     stops. The track colour follows it on a shorter clock, so the change
+     of state is visible before the travel has finished. */
+  .switch-track {
+    transition: background-color 160ms ease;
+  }
+
+  .switch-knob {
+    transition: translate 260ms cubic-bezier(0.34, 1.36, 0.64, 1);
+  }
+
+  /* ---- One-time passcode ----------------------------------------------
+     Each cell pops as a digit lands in it, so typing six numbers on a
+     phone keyboard feels like six things happening, not one field
+     filling. A wrong code shakes the row once, sideways, the way a
+     head does. */
+  @keyframes cell-pop {
+    40% {
+      transform: scale(1.08);
+    }
+  }
+
+  .otp-cell[data-filled="true"] {
+    animation: cell-pop 200ms var(--ease-out-strong);
+  }
+
+  @keyframes shake {
+    15%,
+    55% {
+      transform: translateX(-6px);
+    }
+    35%,
+    75% {
+      transform: translateX(6px);
+    }
+    90% {
+      transform: translateX(-2px);
+    }
+  }
+
+  .shake {
+    animation: shake 420ms var(--ease-move);
+  }
+
+  /* ---- Confirmation ---------------------------------------------------
+     A tick drawn rather than shown, circle first, then the stroke, the
+     same self-drawing move as the orbit arcs on the home page. */
+  .tick-draw circle,
+  .tick-draw path {
+    stroke-dasharray: 1;
+    stroke-dashoffset: 1;
+    animation: tick-draw 520ms var(--ease-out-soft) forwards;
+  }
+
+  .tick-draw path {
+    animation-delay: 300ms;
+    animation-duration: 360ms;
+  }
+
+  @keyframes tick-draw {
+    to {
+      stroke-dashoffset: 0;
+    }
+  }
+
+  /* ---- Progress ring --------------------------------------------------
+     A pot's progress is drawn from empty each time it comes on screen,
+     so the ring reads as a measure of something rather than a badge.
+     `pathLength="1"` makes the dash maths a plain fraction. */
+  .ring-fill {
+    stroke-dasharray: 1;
+    stroke-dashoffset: 1;
+    transition: stroke-dashoffset 900ms var(--ease-out-soft);
+    transition-delay: var(--ring-delay, 120ms);
+  }
+
+  [data-shown="true"] .ring-fill,
+  .ring-fill[data-shown="true"] {
+    stroke-dashoffset: calc(1 - var(--ring, 0));
+  }
+
+  /* Bars grow from their start the same way */
+  .bar-fill {
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform 700ms var(--ease-out-soft);
+    transition-delay: calc(var(--i, 0) * 50ms + 80ms);
+  }
+
+  [data-shown="true"] .bar-fill {
+    transform: scaleX(var(--fill, 0));
+  }
+
+  /* ---- Waiting ---------------------------------------------------------
+     A payment being checked, a cheque clearing: something is happening
+     and nothing is required. The pill breathes rather than moving, so the
+     state reads as alive without pulling the eye every second. */
+  @keyframes waiting {
+    0%,
+    100% {
+      opacity: 1;
+    }
+    50% {
+      opacity: 0.62;
+    }
+  }
+
+  .waiting-pill {
+    animation: waiting 2.4s var(--ease-out-soft) infinite;
+  }
+
+  /* ---- The bell -------------------------------------------------------
+     Swings once when something new arrives, not on a loop: a loop is a
+     demand, a single swing is news. */
+  @keyframes bell {
+    0%,
+    100% {
+      rotate: 0deg;
+    }
+    15% {
+      rotate: 14deg;
+    }
+    35% {
+      rotate: -10deg;
+    }
+    55% {
+      rotate: 6deg;
+    }
+    75% {
+      rotate: -3deg;
+    }
+  }
+
+  .bell-ring {
+    transform-origin: 50% 2px;
+    animation: bell 700ms var(--ease-move);
+  }
+
+  @keyframes badge-pop {
+    0% {
+      scale: 0.4;
+    }
+    60% {
+      scale: 1.15;
+    }
+  }
+
+  .badge-pop {
+    animation: badge-pop 320ms var(--ease-out-strong);
+  }
+
+  /* ---- Hidden balances -------------------------------------------------
+     Figures blur rather than turning into dots, so the layout does not
+     move and the number's length gives nothing away that a row of
+     asterisks would not. */
+  .hideable {
+    transition: filter var(--dur-panel) var(--ease-out-soft);
+  }
+
+  [data-hide-balances="true"] .hideable {
+    filter: blur(9px);
+    user-select: none;
+  }
+
+  /* ---- The card ------------------------------------------------------
+     Turns over to show its details, on a real axis with perspective, and
+     both faces are there all along so nothing mounts mid-turn. */
+  .card-stage {
+    perspective: 1400px;
+  }
+
+  .card-turn {
+    transform-style: preserve-3d;
+    transition: transform 700ms var(--ease-move);
+  }
+
+  .card-turn[data-flipped="true"] {
+    transform: rotateY(180deg);
+  }
+
+  .card-face {
+    backface-visibility: hidden;
+  }
+
+  .card-back {
+    transform: rotateY(180deg);
+  }
+
+  /* Frozen: frost creeps down over the card from the top edge rather
+     than a grey veil fading in, and thaws back upward. */
+  .frost {
+    clip-path: inset(0 0 100% 0);
+    transition: clip-path 600ms var(--ease-drawer);
+  }
+
+  [data-frozen="true"] .frost {
+    clip-path: inset(0 0 0 0);
+  }
+
+  /* ---- Search pill ----------------------------------------------------
+     The guide's search: a 48px circle that opens into a pill. `width` is
+     animated, which is not composited, but it is one element with a
+     single line inside and nothing laid out after it in its row. */
+  .search-pill {
+    transition:
+      width var(--dur-panel) var(--ease-out-strong),
+      background-color var(--dur-hover) ease;
+  }
+
+  /* ---- Copied ---------------------------------------------------------
+     The copy glyph turns into a tick in place, a quarter turn and a
+     scale, rather than being swapped for it. */
+  .swap-icon > * {
+    transition:
+      opacity 160ms ease,
+      scale 220ms var(--ease-out-strong),
+      rotate 220ms var(--ease-out-strong);
+  }
+
+  .swap-icon[data-on="false"] > :last-child,
+  .swap-icon[data-on="true"] > :first-child {
+    opacity: 0;
+    scale: 0.5;
+    rotate: -45deg;
+  }
+}
+
+/* ---- The send form on a phone ----------------------------------------
+   Below 640px the send form stops drawing boxes and becomes a stack of
+   labelled rows separated by a hairline, sitting on the card's own
+   gutter. That gutter is the whole point: a boxed field inside a card
+   already padded 20px puts its text 36px in, so this one form read as
+   narrower than the rest of the app. On a desk the box and the fill say
+   "type here"; on a phone the label sitting directly above the row says
+   it, and the margin is left to match every other page.
+
+   None of this is inside @layer components, and that is deliberate.
+   Tailwind v4 declares `@layer theme, base, components, utilities`, and
+   the order of the layers outranks specificity, so a rule written in
+   the components layer loses to every utility on the element — including
+   the hover, focus and aria-invalid ones that have to be neutralised
+   along with the resting state. Only CSS outside the layers beats them.
+*/
+@media (max-width: 639.98px) {
+  /* Rows. Each one carries the hairline that closes it, so a row can
+     hold its own state: the field being typed in turns the line ink, and
+     the field the bank rejected turns it red. The border-top is cleared
+     because the row that ends the card has one of its own, drawn for the
+     desk layout, which would otherwise double up with the line above it. */
+  .pay-rows {
+    gap: 0;
+  }
+
+  .pay-rows > * {
+    padding-top: 0.75rem;
+    padding-bottom: 0.75rem;
+    border-top: 0;
+    border-bottom: 1px solid var(--color-line);
+  }
+
+  .pay-rows > :first-child {
+    padding-top: 0;
+  }
+
+  .pay-rows > :last-child {
+    padding-bottom: 0;
+    border-bottom: 0;
+  }
+
+  .pay-rows > *:has(input:focus, select:focus) {
+    border-bottom-color: var(--color-ink);
+    box-shadow: inset 0 -1px 0 var(--color-ink);
+  }
+
+  .pay-rows > *:has([aria-invalid="true"]) {
+    border-bottom-color: var(--color-alert);
+    box-shadow: none;
+  }
+
+  /* The fields themselves: no box, no fill, no inset. */
+  .pay-rows input:not([type="checkbox"]),
+  .pay-rows select,
+  .pay-rows .money-field {
+    border: 0;
+    border-radius: 0;
+    background-color: transparent;
+  }
+
+  .pay-rows input:not([type="checkbox"]),
+  .pay-rows .money-field {
+    padding-left: 0;
+    padding-right: 0;
+  }
+
+  /* The chevron is the select's only mark left, and it moves out to the
+     row's right edge now that the field has no box of its own. */
+  .pay-rows select {
+    padding-left: 0;
+    padding-right: 2.25rem;
+  }
+
+  .pay-rows select + svg {
+    right: 0;
+  }
+}
+
+/* ---- Holding a side column still --------------------------------------
+   On a desk, a page whose left column is a form and whose right column is
+   the running summary of that form reads better with the summary held
+   still: you scroll the thing you are filling in and the thing you are
+   watching stays where you left it. Same for a settings page whose right
+   column is the note that explains the switches on the left.
+
+   The offset is the top bar's own geometry. It sticks 1rem from the top of
+   the scroll container (sm:top-4), pads another 1rem above the pill
+   (sm:pt-4), and the pill is 56px tall — 88px in all — plus the 16px the
+   screen's two columns are separated by, so a pinned column lines up with
+   the top of the content beside it rather than tucking under the bar.
+
+   This is applied to the whole column, never to one card inside it. A
+   column is a stack of cards in a reading order, and pinning one of them
+   would let the others slide underneath it.
+
+   It is also safe to apply to any two-column page. A sticky box can only
+   travel as far as its containing block allows, and the containing block
+   here is the grid row — so where the side column is itself the taller of
+   the two, there is no room to travel and the rule does nothing at all.
+   It only takes hold on the pages where the column beside it is longer,
+   which is exactly the case it is for.
+
+   `align-self: start` is not decoration: a grid item stretches to the row
+   by default, and a stretched item has no room left to travel, so sticky
+   does nothing at all.
+
+   Not in a layer — same reason as `.pay-rows` above. A utility on the
+   element would otherwise win, and `top-*`/`self-*` utilities are exactly
+   what a column is likely to carry.
+*/
+@media (min-width: 1280px) {
+  .side-col {
+    position: sticky;
+    top: 6.5rem;
+    align-self: start;
+  }
+}
+
+/* ---- Scroll-linked drift ---------------------------------------------
+   Two things here are tied to scroll position rather than triggered by
+   it, and both are ornament: the section watermark, and the weight of a
+   carousel slide sitting off to the side.
+
+   Scroll-driven timelines run off the main thread, which is the whole
+   reason to use one. The same effect from a scroll listener would put a
+   per-frame callback on the thread that is already busy decoding the
+   photographs these sections are made of.
+
+   Not Baseline: Chromium and WebKit agree, Firefox still keeps it behind
+   a flag in stable. Everything inside the query is decoration, so a
+   browser without it gets the resting state and loses nothing.
+*/
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    /* The watermark lags the page slightly, which is what makes it read
+       as sitting behind the heading tucked under it rather than beside
+       it. Small range: this is parallax, not a moving part. */
+    @keyframes ghost-drift {
+      from {
+        transform: translateY(1.25rem);
+      }
+      to {
+        transform: translateY(-1.25rem);
+      }
+    }
+
+    .ghost-drift {
+      animation: ghost-drift linear both;
+      animation-timeline: view();
+      animation-range: entry 10% exit 90%;
+    }
+
+    /* A slide only half on screen is held a step back, so the track
+       reads as a window onto a longer row rather than as cards that
+       happen to be cut off. The timeline is the track's own inline
+       axis, so this follows a swipe, a trackpad, the arrow buttons and
+       autoplay without any of them having to know about it.
+
+       The keyframes are keyed to named ranges rather than percentages,
+       which is what keeps both edges symmetrical: `entry 100%` and
+       `exit 0%` are the moments a slide becomes and stops being wholly
+       visible, whatever the slide is worth as a fraction of the track
+       at this breakpoint. Percentages would have to be recomputed per
+       slide width, and would leave the resting first slide dimmed. */
+    @keyframes slide-settle {
+      entry 0%,
+      exit 100% {
+        opacity: 0.45;
+      }
+
+      entry 100%,
+      exit 0% {
+        opacity: 1;
+      }
+    }
+
+    .slide-settle {
+      animation: slide-settle linear both;
+      animation-timeline: view(inline);
+    }
+  }
+}
+
+/* ---- Accessibility preferences -------------------------------------
+   Reduced motion is not "no feedback", it is a gentler equivalent, so
+   colour and opacity changes stay while movement goes.
+*/
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    /* Keyframes go entirely. Every one of them on this site exists to
+       move something in, and there is no gentler version of that. */
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    animation-delay: 0ms !important;
+
+    /* Transitions are cut to what they carry rather than switched off.
+       Narrowing the property list is what makes this a preference for
+       less movement rather than a preference for no feedback: a hover
+       tint, a disclosure fading open and a focus ring all keep their
+       transition, while transform, clip-path and anything that travels
+       are left out of the list and so simply apply.
+
+       The delay has to go with them. A stagger that keeps its offsets
+       after its durations are cut does not read as a gentler animation,
+       it reads as things arriving late, one at a time. */
+    transition-property:
+      opacity, color, background-color, border-color, outline-color, box-shadow,
+      fill, stroke !important;
+    transition-duration: var(--dur-tap) !important;
+    transition-delay: 0ms !important;
+  }
+
+  /* Movement goes; the press state stays */
+  .no-motion-transform {
+    transform: none !important;
+  }
+
+  /* These hold their resting state at the far end of an animation that
+     no longer runs, so without this they would sit closed for good. */
+  .reveal,
+  .reveal-item,
+  .reveal-wipe,
+  .enter,
+  .enter-uncover {
+    opacity: 1 !important;
+    transform: none !important;
+    clip-path: none !important;
+    animation: none !important;
+  }
+
+  .arc-draw path {
+    stroke-dashoffset: 0 !important;
+  }
+
+  /* clip-path is off the transition list under this preference, so the
+     face arrives whole rather than travelling. The hovered colours are
+     still correct, which is the part that carries the meaning. */
+  .sweep-face {
+    transition: none !important;
+  }
+
+  /* The card lift is movement, so it goes. Something has to take its
+     place, or those cards stop answering the pointer at all: a hairline
+     drawn just inside the edge, which is how this site separates things
+     from one another anyway. Ground-agnostic, because these cards sit on
+     five different tints. */
+  .lift:hover {
+    translate: none !important;
+    box-shadow: inset 0 0 0 1.5px
+      color-mix(in oklab, currentColor 30%, transparent);
+  }
+}
+
+/* Scripting off, so no observer is ever going to release the reveals.
+   The load-time keyframes are pure CSS and still run. */
+@media (scripting: none) {
+  .reveal,
+  .reveal-item {
+    opacity: 1;
+    transform: none;
+  }
+
+  .reveal-wipe {
+    clip-path: none;
+  }
+
+  .arc-draw path {
+    stroke-dashoffset: 0;
+  }
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  .material {
+    background-color: var(--color-lifted) !important;
+    backdrop-filter: none !important;
+  }
+}
+
+@media (prefers-contrast: more) {
+  .material {
+    background-color: var(--color-lifted) !important;
+    backdrop-filter: none !important;
+    border: 1px solid var(--color-ink);
+  }
+
+  .measure,
+  .measure-tight {
+    color: var(--color-ink);
+  }
+}
+
+/* =========================================================================
+   Language widget
+   =========================================================================
+   One fixed control at the inline-end corner, above the phone dock and
+   clear of the rail on a desk. The menu opens upward and stays inside the
+   viewport. Logical properties (inline-end) mean Arabic mirrors it for
+   free, which keeps the control on the side people expect to find it. */
+
+.locale-widget {
+  position: fixed;
+  z-index: 60;
+  inset-inline-end: 0.75rem;
+  bottom: calc(5.25rem + env(safe-area-inset-bottom, 0px));
+}
+
+.locale-panel {
+  position: absolute;
+  inset-inline-end: 0;
+  bottom: calc(100% + 0.5rem);
+}
+
+@media (min-width: 64rem) {
+  .locale-widget {
+    inset-inline-end: 1.5rem;
+    bottom: 1.5rem;
+  }
+}
+
+/* The app has no dark theme yet, but the control inverts with the OS so
+   it is legible in either setting rather than a white square on dark. */
+@media (prefers-color-scheme: dark) {
+  .locale-widget .locale-trigger,
+  .locale-widget .locale-panel {
+    background-color: var(--color-ink);
+    color: var(--color-canvas);
+    border-color: color-mix(in oklab, var(--color-canvas) 22%, transparent);
+  }
+
+  .locale-widget .locale-panel button {
+    color: var(--color-canvas);
+  }
+
+  .locale-widget .locale-panel button:hover {
+    background-color: color-mix(in oklab, var(--color-canvas) 10%, transparent);
+  }
+
+  .locale-widget .locale-panel svg {
+    color: var(--color-coral);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .locale-widget,
+  .locale-panel {
+    transition: none;
+  }
+}

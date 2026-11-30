@@ -1,0 +1,313 @@
+diff -ruN a/app/(bank)/banking/notifications/page.tsx b/app/(bank)/banking/notifications/page.tsx
+--- a/app/(bank)/banking/notifications/page.tsx	2026-10-22 10:49:42.888470495 +0000
++++ b/app/(bank)/banking/notifications/page.tsx	2026-10-22 10:49:42.893010682 +0000
+@@ -30,9 +30,14 @@
+ } from "@/components/app/ui";
+ import { api, errorMessage } from "@/lib/bank/client";
+ import { dayHeading, lisbonDay, relativeTime } from "@/lib/bank/format";
+-import { refreshAll, useNotifications, useUnreadCount } from "@/lib/bank/hooks";
++import {
++  fetchNotificationPage,
++  refreshAll,
++  useNotifications,
++  useUnreadCount,
++} from "@/lib/bank/hooks";
+ import { useT } from "@/lib/i18n";
+-import type { AppNotification, NotificationKind, Page } from "@/lib/bank/types";
++import type { AppNotification, NotificationKind } from "@/lib/bank/types";
+ 
+ /**
+  * Notifications.
+@@ -70,11 +75,7 @@
+     setLoadingMore(true);
+     setMoreError(undefined);
+     try {
+-      const query = new URLSearchParams({ cursor });
+-      if (unreadOnly) query.set("unread", "true");
+-      const page = await api.get<Page<AppNotification>>(
+-        `/v1/notifications?${query.toString()}`,
+-      );
++      const page = await fetchNotificationPage(cursor, unreadOnly);
+       setOlder((prev) => [...prev, ...page.data]);
+       setCursor(page.nextCursor);
+     } catch (e) {
+@@ -144,9 +145,11 @@
+       ) : null}
+ 
+       {!data ? (
+-        <Panel>
+-          <NotificationsSkeleton />
+-        </Panel>
++        error ? null : (
++          <Panel>
++            <NotificationsSkeleton />
++          </Panel>
++        )
+       ) : rows.length ? (
+         <>
+           {days.map(([day, list]) => (
+diff -ruN a/app/(bank)/banking/savings/page.tsx b/app/(bank)/banking/savings/page.tsx
+--- a/app/(bank)/banking/savings/page.tsx	2026-10-22 10:49:42.888612193 +0000
++++ b/app/(bank)/banking/savings/page.tsx	2026-10-22 10:49:42.893155021 +0000
+@@ -129,17 +129,19 @@
+         />
+ 
+         {!pots ? (
+-          <div
+-            aria-hidden="true"
+-            className="grid gap-8 sm:grid-cols-2 xl:grid-cols-3"
+-          >
+-            {Array.from({ length: 3 }, (_, i) => (
+-              <div key={i} className="flex flex-col items-center gap-4">
+-                <Skeleton className="aspect-square w-full max-w-40 rounded-full" />
+-                <Skeleton className="h-4 w-24" />
+-              </div>
+-            ))}
+-          </div>
++          potsError ? null : (
++            <div
++              aria-hidden="true"
++              className="grid gap-8 sm:grid-cols-2 xl:grid-cols-3"
++            >
++              {Array.from({ length: 3 }, (_, i) => (
++                <div key={i} className="flex flex-col items-center gap-4">
++                  <Skeleton className="aspect-square w-full max-w-40 rounded-full" />
++                  <Skeleton className="h-4 w-24" />
++                </div>
++              ))}
++            </div>
++          )
+         ) : pots.data.length ? (
+           <>
+             <div className="grid gap-10 sm:grid-cols-2 sm:gap-8 xl:grid-cols-3">
+@@ -170,7 +172,9 @@
+       <Panel>
+         <PanelHead title={t("bank.savings.fixedRates")} />
+         {!fixed ? (
+-          <RowsSkeleton rows={2} />
++          fixedError ? null : (
++            <RowsSkeleton rows={2} />
++          )
+         ) : open.length ? (
+           <ul className="flex flex-col divide-y divide-line">
+             {open.map((saving, i) => (
+@@ -187,7 +191,9 @@
+       <Panel>
+         <PanelHead title={t("bank.savings.offering")} />
+         {!products ? (
+-          <RowsSkeleton rows={2} />
++          productsError ? null : (
++            <RowsSkeleton rows={2} />
++          )
+         ) : onOffer.length ? (
+           <div className="grid gap-6 sm:grid-cols-2">
+             {onOffer.map((product, i) => (
+diff -ruN a/app/(bank)/banking/scheduled/page.tsx b/app/(bank)/banking/scheduled/page.tsx
+--- a/app/(bank)/banking/scheduled/page.tsx	2026-10-22 10:49:42.888685479 +0000
++++ b/app/(bank)/banking/scheduled/page.tsx	2026-10-22 10:49:42.893258934 +0000
+@@ -104,7 +104,7 @@
+ 
+       {/* One-off payments booked for a date sit at the top: they are the
+           ones with an expiry, and the ones people come here to cancel. */}
+-      {!nothingAtAll ? (
++      {!nothingAtAll && !paymentsError ? (
+         <Panel>
+           <PanelHead title={t("bank.sched.booked")} />
+           {!payments ? (
+@@ -121,7 +121,7 @@
+         </Panel>
+       ) : null}
+ 
+-      {!nothingAtAll ? (
++      {!nothingAtAll && !ordersError ? (
+         <Panel>
+           <PanelHead
+             title={t("bank.sched.standingOrders")}
+@@ -149,7 +149,7 @@
+         </Panel>
+       ) : null}
+ 
+-      {!nothingAtAll ? (
++      {!nothingAtAll && !debitsError ? (
+         <Panel>
+           <PanelHead title={t("bank.sched.directDebits")} />
+           {!debits ? (
+diff -ruN a/app/(bank)/banking/statements/page.tsx b/app/(bank)/banking/statements/page.tsx
+--- a/app/(bank)/banking/statements/page.tsx	2026-10-22 10:49:42.888940265 +0000
++++ b/app/(bank)/banking/statements/page.tsx	2026-10-22 10:49:42.893600214 +0000
+@@ -106,7 +106,12 @@
+       ) : null}
+ 
+       {!statements ? (
+-        <StatementsSkeleton />
++        // A failed request leaves `statements` undefined for good, so the
++        // skeleton is only for a request that is still in flight. Once it
++        // has failed the banner above is the whole story.
++        error || accountsError ? null : (
++          <StatementsSkeleton />
++        )
+       ) : rows.length ? (
+         <>
+           {byAccount.map(([group, list]) => (
+diff -ruN a/lib/bank/hooks.ts b/lib/bank/hooks.ts
+--- a/lib/bank/hooks.ts	2026-10-22 10:49:42.890209423 +0000
++++ b/lib/bank/hooks.ts	2026-10-22 10:49:42.894753670 +0000
+@@ -44,6 +44,7 @@
+   toCustomer,
+   toKyc,
+   toPots,
++  toNotificationPage,
+   toPrimaryCurrency,
+   toTransactionPage,
+   toUnreadCount,
+@@ -228,10 +229,35 @@
+ export const useStatement = (id: string) =>
+   use<StatementDetail>(`/v1/statements/${id}`);
+ 
++/**
++ * The notification list, read from the service's `/notifications`.
++ *
++ * The key is an array, not the path: the unread badge below reads the very
++ * same route and reduces it to a count, and two hooks that share a string
++ * key share one cache entry, so each would be handed the other's shape.
++ */
+ export const useNotifications = (unread = false) =>
+-  use<Page<AppNotification>>(
+-    `/v1/notifications${unread ? "?unread=true" : ""}`,
++  useSWR<Page<AppNotification>>(
++    ["notifications:list", unread],
++    async () =>
++      guarded((doc: unknown) =>
++        toNotificationPage(doc, { unreadOnly: unread }),
++      )(await fetcher<unknown>(DASHBOARD_ROUTES.notifications)),
++    config,
+   );
++
++/** The next page of the list, for "show older". `cursor` is a page number. */
++export async function fetchNotificationPage(
++  cursor: string,
++  unread = false,
++): Promise<Page<AppNotification>> {
++  const doc = await fetcher<unknown>(
++    `${DASHBOARD_ROUTES.notifications}?page=${encodeURIComponent(cursor)}`,
++  );
++  return guarded((d: unknown) =>
++    toNotificationPage(d, { unreadOnly: unread }),
++  )(doc);
++}
+ /**
+  * The one number the chrome polls, reduced from the notification list
+  * because the service documents no count route (see `toUnreadCount`). The
+diff -ruN a/lib/bank/trust.ts b/lib/bank/trust.ts
+--- a/lib/bank/trust.ts	2026-10-22 10:49:42.890254639 +0000
++++ b/lib/bank/trust.ts	2026-10-22 10:49:42.894783649 +0000
+@@ -1,7 +1,9 @@
+ import type {
+   Account,
++  AppNotification,
+   Customer,
+   IsoDateTime,
++  NotificationKind,
+   Page,
+   Pot,
+   PotTint,
+@@ -593,6 +595,99 @@
+   return { count };
+ }
+ 
++const NOTIFICATION_KINDS: ReadonlySet<string> = new Set<NotificationKind>([
++  "payment_in",
++  "payment_out",
++  "payment_held",
++  "payment_released",
++  "payment_returned",
++  "card",
++  "security",
++  "savings",
++  "statement",
++  "cheque",
++]);
++
++/**
++ * ASSUMED: `/notifications` is a list, bare or in an envelope, whose rows
++ * carry an id, a title or a body, a timestamp and some read marker
++ * (`read_at`, `is_read` or `read`). The service documents none of it yet,
++ * so a row with none of those is a ShapeError and not an empty inbox.
++ *
++ * The service has no `unread` filter that has been confirmed, so that view
++ * is cut here, client-side, from the page that came back. Paging uses the
++ * same `page` / `page_size` / `total` envelope as the ledger.
++ */
++export function toNotificationPage(
++  doc: unknown,
++  options: { unreadOnly?: boolean } = {},
++): Page<AppNotification> {
++  const route = DASHBOARD_ROUTES.notifications;
++  let data = rowsOf(doc, route, ["notifications"]).map(
++    (row): AppNotification => {
++      const id = needText(row, route, ["id", "notification_id"]);
++      const createdAt = needTime(row, route, ["created_at", "timestamp"]);
++      const title = maybeText(row, ["title", "subject", "heading"]) ?? "";
++      const body = maybeText(row, ["body", "message", "description"]) ?? "";
++      if (!title && !body) throw new ShapeError(route, "title");
++
++      let readAt: string | null;
++      if ("read_at" in row) {
++        readAt = maybeText(row, ["read_at"]) ?? null;
++      } else if (typeof row.is_read === "boolean") {
++        readAt = row.is_read ? createdAt : null;
++      } else if (typeof row.read === "boolean") {
++        readAt = row.read ? createdAt : null;
++      } else {
++        throw new ShapeError(route, "read_at");
++      }
++
++      const word = maybeText(row, ["kind", "type", "category"])?.toLowerCase();
++      // An unknown kind draws the neutral document icon; it is never
++      // guessed into something that sounds more specific.
++      const kind = (
++        word && NOTIFICATION_KINDS.has(word) ? word : "statement"
++      ) as NotificationKind;
++
++      // Only a path inside the app is followed. Anything else, including a
++      // protocol-relative `//host`, is dropped rather than linked.
++      const link = maybeText(row, ["href", "url", "link"]);
++      const href =
++        link && link.startsWith("/") && !link.startsWith("//") ? link : null;
++
++      return {
++        id,
++        kind,
++        title: title || body,
++        body: title ? body : "",
++        href,
++        createdAt,
++        readAt,
++      };
++    },
++  );
++
++  let nextCursor: string | null = null;
++  if (isBag(doc)) {
++    const page = Number(doc.page);
++    const size = Number(doc.page_size);
++    const total = Number(doc.total);
++    if (
++      Number.isInteger(page) &&
++      Number.isInteger(size) &&
++      Number.isInteger(total) &&
++      page * size < total
++    ) {
++      nextCursor = String(page + 1);
++    } else if (typeof doc.next_cursor === "string") {
++      nextCursor = doc.next_cursor;
++    }
++  }
++
++  if (options.unreadOnly) data = data.filter((n) => !n.readAt);
++  return { data, nextCursor };
++}
++
+ /* ---- Crypto deposits ---------------------------------------------------- */
+ 
+ export type CryptoMethod = {
