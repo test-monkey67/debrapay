@@ -259,7 +259,7 @@ function Row({ notification }: { notification: AppNotification }) {
       </span>
       {unread ? (
         <span
-          className="size-2.5 shrink-0 rounded-full bg-coral"
+          className="size-2.5 shrink-0 rounded-full bg-accent"
           aria-hidden="true"
         />
       ) : null}

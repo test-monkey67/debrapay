@@ -1,4 +1,4 @@
-# Caixa de Crédito, asset production brief
+# Debrapay, asset production brief
 
 Every photographic, video and rendered asset the site needs, with the spec to
 produce it at. Nothing here ships as a placeholder into production.
@@ -8,7 +8,7 @@ Replace the `src` of a slot and the whole site updates; no component changes.
 
 The images currently referenced are free-licensed Unsplash stand-ins so the
 build looks finished while you shoot. **Replace all of them before launch.**
-They are stock, other sites use them, and they are not art-directed for Caixa de Crédito.
+They are stock, other sites use them, and they are not art-directed for Debrapay.
 
 ---
 

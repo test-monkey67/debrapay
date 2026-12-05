@@ -93,7 +93,7 @@ export default function SettingsPage() {
             <Section
               rows={[
                 {
-                  href: "mailto:hello@caixadecredito.pt",
+                  href: "mailto:hello@debrapay.com",
                   icon: Mail,
                   label: t("settings.emailUs"),
                   body: t("settings.emailUsBody"),

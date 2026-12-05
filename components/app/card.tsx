@@ -24,7 +24,7 @@ import { StatusPill } from "./ui";
  *
  * Text takes its colour from where it lands. Coral carries ink, so nearly
  * all of the type here is ink — the number and the cardholder's name
- * included. White on the coral they sit on measures about 2.3:1. Only the
+ * included. White on the accent they sit on measures about 2.3:1. Only the
  * two blocks at the right of the bottom row land where the gradient has
  * gone dark, and only those are white.
  */
@@ -46,22 +46,22 @@ export function CardFace({
       className="relative aspect-[1.586/1] w-full max-w-[26rem] overflow-hidden rounded-[1.4rem]"
       style={{
         // The brand's gradient, on its own. No shade laid over it: the
-        // card is coral, and the only dark on it is the corner the
+        // card is accent, and the only dark on it is the corner the
         // gradient already had.
         //
         // Which corner that is, matters, because the type has to sit on
         // it. At 145deg the dark falls to the bottom right — so the name,
-        // down at the bottom left, is on the same full coral as the top
+        // down at the bottom left, is on the same full accent as the top
         // of the card, and takes ink like the rest of it. Only the expiry
         // and the CVC, out at the right, land where the artwork has gone
         // dark, and only they are set in white.
         //
         // This is the honest way round. Darkening half the card so white
-        // type would work was the wrong trade: coral takes ink at 7:1, and
+        // type would work was the wrong trade: accent takes ink at 7:1, and
         // a card that reads dark is not the card.
-        backgroundColor: "#e2542a",
+        backgroundColor: "#0b0b0f",
         backgroundImage:
-          "linear-gradient(145deg, #ff8f57 0%, #ff7a45 38%, #e2542a 72%, #0f2136 100%)",
+          "linear-gradient(145deg, #31313a 0%, #1a1a21 42%, #0b0b0f 100%)",
         // A laminate catches the light along its top edge, sits close to
         // the page at its bottom, and throws the rest of itself forward.
         boxShadow:
@@ -76,7 +76,7 @@ export function CardFace({
         className="absolute inset-0"
         style={{
           backgroundImage:
-            "radial-gradient(120% 95% at 82% 4%, rgb(255 249 245 / 0.36) 0%, rgb(255 249 245 / 0) 58%), linear-gradient(196deg, rgb(255 249 245 / 0) 56%, rgb(255 249 245 / 0.08) 66%, rgb(255 249 245 / 0) 76%)",
+            "radial-gradient(90% 120% at 88% -6%, rgb(201 242 77 / 0.45) 0%, rgb(201 242 77 / 0.06) 42%, rgb(201 242 77 / 0) 72%), linear-gradient(196deg, rgb(255 255 255 / 0) 56%, rgb(255 255 255 / 0.06) 66%, rgb(255 255 255 / 0) 76%)",
         }}
       />
 
@@ -123,15 +123,15 @@ export function CardFace({
 
       <div className="relative flex h-full flex-col p-5 sm:p-6">
         <div className="flex items-start justify-between gap-4">
-          <span className="text-[1.05rem] font-medium tracking-[-0.02em] text-ink">
-            Caixa de Crédito
+          <span className="text-[1.05rem] font-extrabold tracking-[-0.04em] text-canvas">
+            Debrapay
           </span>
           {/* Ink at full strength, not a faded ink. A faded one clears
-              4.5:1 on the lightest coral and fails on the mid tone the
+              4.5:1 on the lightest accent and fails on the mid tone the
               corner actually is, and a real card prints the type in the
               same ink as the issuer's name anyway — the hierarchy between
               them is the size and the tracking, not the opacity. */}
-          <span className="text-[0.7rem] tracking-[0.16em] text-ink uppercase">
+          <span className="text-[0.7rem] tracking-[0.16em] text-canvas/60 uppercase">
             {card.kind === "virtual"
               ? t("bank.cards.virtual")
               : t("card.mock.debit")}
@@ -158,7 +158,7 @@ export function CardFace({
           </div>
 
           <p
-            className="tnum text-[clamp(0.9rem,0.75rem+0.85vw,1.4rem)] leading-none tracking-[0.06em] text-ink"
+            className="tnum text-[clamp(0.9rem,0.75rem+0.85vw,1.4rem)] leading-none tracking-[0.06em] text-canvas"
             // Relief, not a shadow: the numerals are pressed into the
             // plastic, so the lit edge is below them and the shade above.
             style={{
@@ -168,33 +168,33 @@ export function CardFace({
             {pan}
           </p>
 
-          {/* The row splits, and has to: the name sits on coral and the
+          {/* The row splits, and has to: the name sits on accent and the
               expiry sits where the gradient has gone dark, so the two ends
               of the same line are printed in different inks. A card whose
               artwork is two-toned does it this way round too — the type
               inverts where the art does, rather than the art being
               flattened so one colour of type can sit on it. */}
           <div className="flex items-end justify-between gap-4 text-sm">
-            <span className="min-w-0 text-ink">
-              <span className="block text-[0.6875rem] tracking-[0.08em] uppercase">
+            <span className="min-w-0 text-canvas">
+              <span className="block text-[0.6875rem] tracking-[0.08em] text-canvas/55 uppercase">
                 {t("card.cardholder")}
               </span>
-              <span className="block truncate font-medium">
+              <span className="block truncate font-semibold">
                 {card.nameOnCard}
               </span>
             </span>
             <span className="shrink-0 text-right text-canvas">
-              <span className="block text-[0.6875rem] tracking-[0.08em] uppercase">
+              <span className="block text-[0.6875rem] tracking-[0.08em] text-canvas/55 uppercase">
                 {t("card.expires")}
               </span>
-              <span className="tnum block font-medium">{card.expiry}</span>
+              <span className="tnum block font-semibold">{card.expiry}</span>
             </span>
             {secrets ? (
               <span className="shrink-0 text-right text-canvas">
-                <span className="block text-[0.6875rem] tracking-[0.08em] uppercase">
+                <span className="block text-[0.6875rem] tracking-[0.08em] text-canvas/55 uppercase">
                   {t("card.cvc")}
                 </span>
-                <span className="tnum block font-medium">{secrets.cvc}</span>
+                <span className="tnum block font-semibold">{secrets.cvc}</span>
               </span>
             ) : null}
           </div>
@@ -273,7 +273,7 @@ function Chip() {
  * The mark for the reader: four arcs off a common centre, widest last.
  *
  * Printed in ink rather than in white. It sits high on the card, where
- * the gradient is still full coral, and white on that is about 1.4:1 —
+ * the gradient is still full accent, and white on that is about 1.4:1 —
  * a mark nobody can see. On a light card the mark is printed in the same
  * ink as everything else anyway, which is also why it reads here.
  */
@@ -286,8 +286,8 @@ function Contactless() {
       className="w-[11%] shrink-0"
     >
       <g
-        stroke="#141413"
-        strokeOpacity="0.8"
+        stroke="#ffffff"
+        strokeOpacity="0.75"
         strokeWidth="1.8"
         strokeLinecap="round"
       >

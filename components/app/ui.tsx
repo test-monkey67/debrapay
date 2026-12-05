@@ -30,7 +30,7 @@ import { CURRENCY_SYMBOL, formatIban, moneyParts } from "@/lib/bank/format";
  * submits something must never be a link.
  */
 const base =
-  "sweep relative inline-flex select-none items-center justify-center gap-2 rounded-btn border-[1.5px] font-medium tracking-[-0.02em] [--sweep-edge:1.5px] [--sweep-radius:calc(var(--radius-btn)+1.5px)] transition-[transform,opacity] duration-[140ms] ease-out-soft active:scale-[0.97] disabled:pointer-events-none disabled:opacity-45";
+  "sweep relative inline-flex select-none items-center justify-center gap-2 rounded-pill border-[1.5px] font-semibold tracking-[-0.01em] [--sweep-edge:1.5px] [--sweep-radius:var(--radius-pill)] transition-[transform,opacity] duration-[140ms] ease-out-soft active:scale-[0.97] disabled:pointer-events-none disabled:opacity-45";
 
 const sizes = {
   md: "tap px-6 py-2.5 text-base",
@@ -38,9 +38,9 @@ const sizes = {
 } as const;
 
 const tones = {
-  ink: "border-ink bg-ink text-canvas [--sweep-fill:var(--color-coral)] [--sweep-ink:var(--color-ink)]",
-  coral:
-    "border-coral bg-coral text-ink [--sweep-fill:var(--color-coral-deep)] [--sweep-ink:var(--color-canvas)]",
+  ink: "border-ink bg-ink text-canvas [--sweep-fill:var(--color-accent)] [--sweep-ink:var(--color-ink)]",
+  accent:
+    "border-accent bg-accent text-ink [--sweep-fill:var(--color-accent-deep)] [--sweep-ink:var(--color-canvas)]",
   outline:
     "border-ink bg-lifted text-ink [--sweep-fill:var(--color-ink)] [--sweep-ink:var(--color-canvas)]",
   quiet:
@@ -302,7 +302,7 @@ export function TextLink({
   return (
     <Link
       href={href}
-      className={`underline-grow inline-flex shrink-0 items-center text-sm font-medium transition-colors duration-200 hover:text-coral-deep ${className}`}
+      className={`underline-grow inline-flex shrink-0 items-center text-sm font-medium transition-colors duration-200 hover:text-accent-deep ${className}`}
     >
       {children}
     </Link>
@@ -863,7 +863,7 @@ export function ChoiceCards<T extends string>({
         return (
           <label
             key={option.value}
-            className={`group relative flex cursor-pointer gap-3 rounded-btn border-[1.5px] px-4 py-3.5 transition-[border-color,background-color] duration-200 has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-coral-deep ${
+            className={`group relative flex cursor-pointer gap-3 rounded-btn border-[1.5px] px-4 py-3.5 transition-[border-color,background-color] duration-200 has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-accent-deep ${
               selected
                 ? "border-ink bg-lifted"
                 : "border-ink/12 hover:border-ink/35"
@@ -937,7 +937,7 @@ export function Checkbox({
         />
         <span
           aria-hidden="true"
-          className={`flex size-5 items-center justify-center rounded-[6px] border-[1.5px] border-ink/30 text-canvas transition-colors duration-200 peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-coral-deep ${fill}`}
+          className={`flex size-5 items-center justify-center rounded-[6px] border-[1.5px] border-ink/30 text-canvas transition-colors duration-200 peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-accent-deep ${fill}`}
         >
           <Check
             className={`size-3.5 transition-[opacity,scale] duration-200 ${checked ? "scale-100 opacity-100" : "scale-50 opacity-0"}`}

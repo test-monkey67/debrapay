@@ -93,6 +93,12 @@ function Hero({ name, account }: { name?: string; account?: Account }) {
       data-shown={shown}
       className="relative isolate overflow-hidden rounded-[32px] bg-ink px-6 pt-7 pb-6 text-canvas sm:rounded-card sm:px-10 sm:pt-10 sm:pb-8"
     >
+      {/* A soft accent light in the corner, so the balance card has some
+          depth without a photograph behind it. */}
+      <span
+        aria-hidden="true"
+        className="pointer-events-none absolute -top-24 -right-16 -z-10 size-72 rounded-full bg-accent/20 blur-3xl"
+      />
       {/* The orbit, drawing itself across the hero: the home page's arcs,
           here tracing the path money takes out of the account and back. */}
       <svg
@@ -105,14 +111,14 @@ function Hero({ name, account }: { name?: string; account?: Account }) {
         <path
           d="M-20 250C160 70 420 20 610 70c90 24 150 70 210 150"
           pathLength="1"
-          stroke="#FF9A6D"
+          stroke="#C9F24D"
           strokeWidth="1.25"
           strokeLinecap="round"
         />
         <path
           d="M-40 300C200 150 420 120 820 180"
           pathLength="1"
-          stroke="#FF9A6D"
+          stroke="#C9F24D"
           strokeOpacity="0.35"
           strokeWidth="1"
           strokeLinecap="round"
@@ -245,7 +251,7 @@ function Satellite({
     >
       <span
         aria-hidden="true"
-        className="flex size-14 items-center justify-center rounded-full bg-lifted text-ink transition-[background-color,transform] duration-200 ease-out-soft group-hover:bg-coral group-active:scale-95"
+        className="flex size-14 items-center justify-center rounded-full bg-canvas text-ink transition-[background-color,transform] duration-200 ease-out-soft group-hover:bg-accent group-active:scale-95"
       >
         {icon}
       </span>

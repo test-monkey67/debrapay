@@ -10,13 +10,13 @@ export function Container({
   className?: string;
 }) {
   return (
-    <div className={`mx-auto w-full max-w-[1280px] px-6 sm:px-12 ${className}`}>
+    <div className={`mx-auto w-full max-w-[1440px] px-5 sm:px-10 ${className}`}>
       {children}
     </div>
   );
 }
 
-/** Section rhythm: 96px on mobile, 128px on desktop. */
+/** Section rhythm: 64px on mobile, 112px on desktop. */
 export function Section({
   children,
   className = "",
@@ -27,7 +27,7 @@ export function Section({
   id?: string;
 }) {
   return (
-    <section id={id} className={`py-12 sm:py-24 lg:py-32 ${className}`}>
+    <section id={id} className={`py-16 sm:py-24 lg:py-28 ${className}`}>
       {children}
     </section>
   );
@@ -36,29 +36,25 @@ export function Section({
 /**
  * The hovered state arrives as a wipe rather than a crossfade; see
  * `.sweep` and SweepFace. Nothing here changes colour on hover, because
- * the face carries the whole hovered state and anything cross-fading
- * alongside it would come apart from the travelling edge.
- *
- * `--sweep-edge` is the border width, so the face can reach out over
- * the hairline instead of stopping just inside it.
+ * the face carries the whole hovered state.
  */
 const buttonBase =
-  "sweep inline-flex items-center justify-center gap-2 tap rounded-btn border-[1.5px] px-6 py-3 text-base font-medium tracking-[-0.02em] [--sweep-edge:1.5px] [--sweep-radius:calc(var(--radius-btn)+1.5px)] transition-transform duration-200 ease-out-soft active:scale-[0.97]";
+  "sweep group/btn inline-flex items-center justify-center gap-2 tap rounded-pill border-[1.5px] px-6 py-3 text-[0.95rem] font-bold tracking-[-0.01em] [--sweep-edge:1.5px] [--sweep-radius:var(--radius-pill)] transition-transform duration-200 ease-out-soft active:scale-[0.97]";
 
 /**
- * Coral only manages ~2.6:1 against white, so solid coral takes ink text
- * (~7:1) rather than being darkened until white works. That applies to
- * the arriving colours as much as the resting ones: `--sweep-ink` is
- * picked against `--sweep-fill`, not against the button's own ground.
+ * Accent is bright lime, so it always takes ink text. The arriving face
+ * is a colour that clears its own label too.
  */
 const buttonTones = {
   primary:
-    "border-coral bg-coral text-ink [--sweep-fill:var(--color-coral-deep)] [--sweep-ink:var(--color-canvas)]",
-  ink: "border-ink bg-ink text-canvas [--sweep-fill:var(--color-coral)] [--sweep-ink:var(--color-ink)]",
+    "border-ink bg-ink text-canvas [--sweep-fill:var(--color-accent)] [--sweep-ink:var(--color-ink)]",
+  accent:
+    "border-accent bg-accent text-ink [--sweep-fill:var(--color-ink)] [--sweep-ink:var(--color-canvas)]",
+  ink: "border-ink bg-ink text-canvas [--sweep-fill:var(--color-accent)] [--sweep-ink:var(--color-ink)]",
   outline:
-    "border-ink bg-lifted text-ink [--sweep-fill:var(--color-ink)] [--sweep-ink:var(--color-canvas)]",
+    "border-ink/20 bg-transparent text-ink [--sweep-fill:var(--color-ink)] [--sweep-ink:var(--color-canvas)]",
   lifted:
-    "border-lifted bg-lifted text-ink [--sweep-fill:var(--color-coral)] [--sweep-ink:var(--color-ink)]",
+    "border-lifted bg-lifted text-ink [--sweep-fill:var(--color-ink)] [--sweep-ink:var(--color-canvas)]",
 } as const;
 
 /**
@@ -81,11 +77,14 @@ export function Button({
   children,
   tone = "primary",
   className = "",
+  arrow = true,
 }: {
   href: string;
   children: ReactNode;
   tone?: keyof typeof buttonTones;
   className?: string;
+  /** Show the small arrow that steps forward on hover. */
+  arrow?: boolean;
 }) {
   return (
     <Link
@@ -93,25 +92,29 @@ export function Button({
       className={`${buttonBase} ${buttonTones[tone]} ${className}`}
     >
       {children}
-      <SweepFace>{children}</SweepFace>
+      {arrow ? <Arrow className="arrow-link-glyph" /> : null}
+      <SweepFace>
+        {children}
+        {arrow ? <Arrow /> : null}
+      </SweepFace>
     </Link>
   );
 }
 
-function Arrow() {
+function Arrow({ className = "" }: { className?: string }) {
   return (
     <svg
-      width="20"
-      height="20"
-      viewBox="0 0 20 20"
+      width="16"
+      height="16"
+      viewBox="0 0 16 16"
       fill="none"
       aria-hidden="true"
-      className="shrink-0"
+      className={`shrink-0 ${className}`}
     >
       <path
-        d="M4 10h12m0 0-4.5-4.5M16 10l-4.5 4.5"
+        d="M3 8h10m0 0-4-4m4 4-4 4"
         stroke="currentColor"
-        strokeWidth="1.6"
+        strokeWidth="1.8"
         strokeLinecap="round"
         strokeLinejoin="round"
       />
@@ -121,11 +124,6 @@ function Arrow() {
 
 /**
  * A circular micro-CTA that docks onto the perimeter of a portrait.
- *
- * On hover the arrow leaves through the right edge while its replacement
- * arrives from the left, rather than one glyph nudging over and sliding
- * back. Two arrows offset by exactly their own width, so the pair can be
- * moved one width and land where it started. See `.arrow-swap`.
  */
 export function SatelliteCta({
   href,
@@ -140,7 +138,7 @@ export function SatelliteCta({
     <Link
       href={href}
       aria-label={label}
-      className={`inline-flex size-14 items-center justify-center rounded-full bg-lifted text-ink transition-[background-color,color,transform] duration-200 ease-out-soft hover:bg-coral hover:text-ink group-hover:scale-105 ${className}`}
+      className={`inline-flex size-14 items-center justify-center rounded-full bg-ink text-canvas shadow-[var(--shadow-float)] transition-[background-color,color,transform] duration-200 ease-out-soft hover:bg-accent hover:text-ink group-hover:scale-105 ${className}`}
     >
       <span className="arrow-swap w-5">
         {/* The pair travels as one element, so the two arrows cannot
@@ -160,30 +158,29 @@ export function SectionHead({
   align = "left",
   ghost,
   animate = true,
+  action,
 }: {
   title: string;
   lead?: string;
   align?: "left" | "center";
-  /** One short word, set oversized behind the title. See GhostHeadline. */
+  /** One short word, set as a small label above the title. */
   ghost?: string;
   /**
-   * Off for a head that is already on screen when the page paints, where
-   * an observer would fire before anyone could see the state it was
-   * firing out of. Those callers stage their own entrance instead.
+   * Off for a head that is already on screen when the page paints.
    */
   animate?: boolean;
+  action?: ReactNode;
 }) {
   const alignment =
     align === "center" ? "text-center mx-auto items-center" : "text-left";
-  /* overflow-x-clip, not hidden: a long watermark bleeds off the side
-     rather than creating a scroll container. */
-  const shape = `flex max-w-2xl flex-col gap-4 overflow-x-clip ${alignment}`;
+  const shape = `flex max-w-3xl flex-col gap-4 ${alignment}`;
 
   const content = (
     <>
       {ghost ? <GhostHeadline>{ghost}</GhostHeadline> : null}
       <h2 className="text-h2">{title}</h2>
       {lead ? <p className="measure text-lead text-slate">{lead}</p> : null}
+      {action ? <div className="pt-2">{action}</div> : null}
     </>
   );
 
@@ -197,24 +194,9 @@ export function SectionHead({
 }
 
 /**
- * The section watermark: one word set oversized above a section title,
- * naming the category the section belongs to.
- *
- * It sits in the flow rather than behind the title. Absolutely positioned,
- * it either crossed the title, where the two competed, or had to be pushed
- * so far up it fouled the section above. In flow, the layout accounts for
- * its height and neither it nor the title is ever obscured.
- *
- * The negative margin is in `em` so it cancels the empty space under the
- * baseline at any size, letting the title tuck close under the word.
- *
- * It drifts slowly against the page as the section passes, which is what
- * makes it read as sitting behind the title rather than beside it. That
- * is tied to scroll position rather than triggered by it, so it runs off
- * the main thread; see the scroll-linked notes in globals.css.
- *
- * Decorative, and it repeats the heading's own sense, so it is hidden from
- * assistive tech.
+ * The category label above a section title. It used to be an oversized
+ * watermark; the reference language uses a quiet pill instead, which
+ * leaves the headline carrying the only large type on the row.
  */
 export function GhostHeadline({
   children,
@@ -225,17 +207,34 @@ export function GhostHeadline({
 }) {
   return (
     <span
-      aria-hidden="true"
-      className={`ghost-drift pointer-events-none -mb-[0.24em] block select-none whitespace-nowrap text-[clamp(1.75rem,7vw,5rem)] font-medium leading-none tracking-[-0.03em] text-ink/[0.09] ${className}`}
+      className={`inline-flex w-fit items-center gap-2 rounded-pill bg-lifted px-3 py-1.5 text-[0.6875rem] font-bold uppercase tracking-[0.12em] text-ink-soft ${className}`}
     >
+      <span
+        aria-hidden="true"
+        className="size-1.5 rounded-full bg-accent-deep"
+      />
       {children}
     </span>
   );
 }
 
-export function Pill({ children }: { children: ReactNode }) {
+export function Pill({
+  children,
+  tone = "lifted",
+}: {
+  children: ReactNode;
+  tone?: "lifted" | "ink" | "accent" | "outline";
+}) {
+  const tones = {
+    lifted: "bg-lifted text-ink",
+    ink: "bg-ink text-canvas",
+    accent: "bg-accent text-ink",
+    outline: "border border-ink/15 text-ink",
+  };
   return (
-    <span className="inline-flex items-center gap-1.5 rounded-pill bg-lifted px-5 py-2 text-sm text-ink">
+    <span
+      className={`inline-flex items-center gap-1.5 rounded-pill px-4 py-2 text-sm font-semibold ${tones[tone]}`}
+    >
       {children}
     </span>
   );

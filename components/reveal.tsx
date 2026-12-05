@@ -43,7 +43,16 @@ export function useInView<T extends HTMLElement>() {
 
     const io = new IntersectionObserver(
       (entries) => {
-        if (entries.some((entry) => entry.isIntersecting)) {
+        /* `top < 0` catches a section that was skipped over: a long jump
+           down the page, an in-page anchor or a restored scroll position
+           can put an element above the viewport before the observer ever
+           reports it as intersecting. Without this it would stay in its
+           closed state for good, leaving a blank band on the page. */
+        if (
+          entries.some(
+            (entry) => entry.isIntersecting || entry.boundingClientRect.top < 0,
+          )
+        ) {
           setInView(true);
           // Once only. A section that re-runs every time it passes the
           // fold turns scrolling back up into a light show.

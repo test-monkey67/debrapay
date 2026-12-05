@@ -84,7 +84,7 @@ export function PageContent() {
           {/* Risk copy rises like any other block, but nothing is ever
               gated behind it arriving; see the reveal notes in globals.css
               for the three ways the closed state cancels itself. */}
-          <Reveal className="rounded-card border border-coral/45 bg-coral/10 px-6 py-5 text-[0.92rem] text-ink-soft">
+          <Reveal className="rounded-card border border-accent/45 bg-accent/10 px-6 py-5 text-[0.92rem] text-ink-soft">
             <strong className="font-medium text-ink">
               {t("site.invest.riskLead")}
             </strong>{" "}

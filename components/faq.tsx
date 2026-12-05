@@ -19,9 +19,9 @@ export function Faq({ items }: { items: FaqItem[] }) {
               aria-expanded={isOpen}
               aria-controls={`faq-a-${index}`}
               onClick={() => setOpen(isOpen ? null : index)}
-              className="flex w-full items-center justify-between gap-6 py-5 text-left transition-colors duration-200 hover:text-coral-deep"
+              className="flex w-full items-center justify-between gap-6 py-5 text-left transition-colors duration-200 hover:text-accent-deep"
             >
-              <span className="text-[1.05rem]">{item.q}</span>
+              <span className="text-[1.05rem] font-semibold">{item.q}</span>
               {/* The plus becomes a cross by rotating an eighth turn, not
                   by swapping one glyph for another. Both bars rotate as
                   one, so the two states are the same mark at two angles. */}
@@ -31,7 +31,7 @@ export function Faq({ items }: { items: FaqItem[] }) {
                 viewBox="0 0 16 16"
                 fill="none"
                 aria-hidden="true"
-                className="shrink-0 text-coral-deep"
+                className="shrink-0 text-accent-deep"
               >
                 <path
                   d="M8 2v12M2 8h12"

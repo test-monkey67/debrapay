@@ -160,7 +160,7 @@ export function health() {
 }
 
 /** Fired when the session is gone, so the shell can send the customer to sign in. */
-export const SESSION_EXPIRED_EVENT = "caixadecredito:session-expired";
+export const SESSION_EXPIRED_EVENT = "debrapay:session-expired";
 
 /**
  * The access token lives in memory only. The refresh token is an

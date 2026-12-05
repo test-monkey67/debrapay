@@ -82,7 +82,7 @@ export function exportTransactions(
     cell(name(txn.accountId)),
   ]);
   download(
-    `caixa-de-credito-transactions-${label ? `${label}-` : ""}${stamp()}.csv`,
+    `debrapay-transactions-${label ? `${label}-` : ""}${stamp()}.csv`,
     [head, ...body],
   );
 }
@@ -91,7 +91,7 @@ export function exportTransaction(txn: Transaction, accountName?: string) {
   const locale = currentLocale();
   const say = (key: Parameters<typeof msg>[1]) => msg(locale, key);
   const rows = [
-    ["Caixa de Crédito", ""],
+    ["Debrapay", ""],
     [say("export.date"), `${formatDate(txn.createdAt)} ${formatTime(txn.createdAt)}`],
     [say("export.description"), txn.counterparty.name],
     [say("export.reference"), txn.reference || txn.description],
@@ -108,7 +108,7 @@ export function exportTransaction(txn: Transaction, accountName?: string) {
     [say("export.field"), say("export.value")],
   ];
   download(
-    `caixa-de-credito-transaction-${txn.id}.csv`,
+    `debrapay-transaction-${txn.id}.csv`,
     rows.map((row) => row.map(cell)),
   );
 }

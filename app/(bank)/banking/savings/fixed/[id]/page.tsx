@@ -309,7 +309,7 @@ function WithdrawalRequest({ savingId, active }: { savingId: string; active: boo
             <Action tone="quiet" onClick={() => setOpen(false)}>
               {t("bank.savings.cancel")}
             </Action>
-            <Action tone="coral" onClick={submit} busy={busy} disabled={reason.trim().length < 10}>
+            <Action tone="accent" onClick={submit} busy={busy} disabled={reason.trim().length < 10}>
               {t("bank.fixed.sendRequest")}
             </Action>
           </>

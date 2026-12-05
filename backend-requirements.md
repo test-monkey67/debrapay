@@ -1,6 +1,6 @@
-# Caixa de Crédito: what the frontend still needs from the backend
+# Debrapay: what the frontend still needs from the backend
 
-Staging API: `https://api.caixacred.com`
+Staging API: `https://api.debrapay.com`
 
 Several screens show a red "We could not load…" banner. I traced each one in the frontend code. They are not UI bugs: the app asks for a route that does not exist yet, or that returns a shape it cannot read. The frontend deliberately shows an error instead of fake data, so a missing route stays visible until it is built. The full contract for every item below is in `BANK USER DASHBOARD - BACKEND_HANDOFF.md` (section numbers are given).
 
@@ -47,7 +47,7 @@ I cannot reach the staging API from my side, so I am matching shapes by guess. A
 
 ```bash
 TOKEN=...   # from POST /auth/login
-curl -s -H "Authorization: Bearer $TOKEN" https://api.caixacred.com/v1/cards
+curl -s -H "Authorization: Bearer $TOKEN" https://api.debrapay.com/v1/cards
 ```
 
 A new customer should get `200` and an empty list, not `404`.

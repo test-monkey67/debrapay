@@ -231,7 +231,7 @@ export default function ForgotPasswordPage() {
             type="button"
             disabled={busy}
             onClick={resend}
-            className="font-medium underline underline-offset-4 transition-colors hover:text-coral-deep disabled:text-slate disabled:no-underline"
+            className="font-medium underline underline-offset-4 transition-colors hover:text-accent-deep disabled:text-slate disabled:no-underline"
           >
             {t("auth.sendNewCode")}
           </button>
@@ -300,7 +300,7 @@ export default function ForgotPasswordPage() {
         {t("auth.reset.remembered")}{" "}
         <Link
           href="/login"
-          className="font-medium text-ink underline underline-offset-4 transition-colors hover:text-coral-deep"
+          className="font-medium text-ink underline underline-offset-4 transition-colors hover:text-accent-deep"
         >
           {t("auth.signIn")}
         </Link>

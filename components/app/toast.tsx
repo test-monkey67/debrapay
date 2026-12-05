@@ -141,7 +141,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
                       t.action?.onClick();
                       dismiss(t.id);
                     }}
-                    className="mt-2 text-sm font-medium underline underline-offset-4 hover:text-coral-deep"
+                    className="mt-2 text-sm font-medium underline underline-offset-4 hover:text-accent-deep"
                   >
                     {t.action.label}
                   </button>

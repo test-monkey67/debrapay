@@ -30,7 +30,7 @@ export function Carousel({
   trackClass = "",
   controlsClass = "",
 }: {
-  /** Names the carousel for assistive tech, e.g. "Caixa de Crédito highlights". */
+  /** Names the carousel for assistive tech, e.g. "Debrapay highlights". */
   label: string;
   children: ReactNode[];
   /** 0 disables autoplay. */

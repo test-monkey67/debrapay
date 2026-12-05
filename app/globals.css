@@ -2,34 +2,37 @@
 
 @theme {
   /* ---- Brand ----------------------------------------------------------
-     Coral is Caixa de Crédito's primary. It is bright enough that white text fails
-     on it (~2.6:1), so solid coral surfaces take ink text, see Button.
-     coral-deep is the variant for coral-as-text on light grounds.
+     Debrapay is monochrome first: near-black on white, with oversized
+     geometric type and soft, generous cards. One electric lime accent
+     carries highlights, badges and the moment a control is pressed. It is
+     bright, so solid accent surfaces always take ink text (see Button);
+     accent-deep is the variant for accent-as-text on light grounds.
   */
-  --color-coral: #ff7a45;
-  --color-coral-deep: #d24a22;
-  --color-coral-lit: #ff9a6d;
+  --color-accent: #c9f24d;
+  --color-accent-deep: #486600;
+  --color-accent-lit: #e2ff8f;
 
   /* ---- Surfaces -------------------------------------------------------
-     Three tones carry the page rhythm: canvas → lifted → ink.
-     Never pure white as a page ground; the canvas is warm putty.
+     Pure white ground, soft grey cards, and the near-black that carries
+     every inverted surface. The rhythm is canvas → lifted → ink.
   */
-  --color-canvas: #f3f0ee;
-  --color-lifted: #fcfbfa;
-  --color-ink: #141413;
-  --color-ink-soft: #565656;
-  --color-slate: #696969;
-  --color-dust: #d1cdc7;
-  --color-line: #ded8d2;
-  /* Cream-on-cream, for ghost watermark headlines */
-  --color-whisper: #e8e2da;
+  --color-canvas: #ffffff;
+  --color-lifted: #f4f4f5;
+  --color-ink: #0b0b0f;
+  --color-ink-soft: #3f3f46;
+  --color-slate: #6e6e78;
+  --color-dust: #e4e4e8;
+  --color-line: #e8e8ec;
+  /* Grey-on-grey, for ghost watermark headlines */
+  --color-whisper: #f1f1f3;
 
-  /* Section tints, all warmed to sit on the canvas */
-  --color-blush: #f7e2d8;
-  --color-butter: #f6ebd2;
-  --color-sky: #dfe7f2;
-  --color-mint: #dfeae2;
-  --color-lilac: #e7e2ef;
+  /* Section tints: soft pastel product grounds, the way a deck of cards
+     is dealt out across the page. Each clears ink text comfortably. */
+  --color-blush: #ffe8f0;
+  --color-butter: #fff3cf;
+  --color-sky: #e7eeff;
+  --color-mint: #e3f6e8;
+  --color-lilac: #eee9ff;
 
   /* ---- Money states ----------------------------------------------------
      Online banking needs words the marketing site never did: money in,
@@ -37,17 +40,17 @@
      4.5:1 on canvas and on lifted, paired with the tint it sits on when
      it needs a ground. None of them is ever used for decoration.
   */
-  --color-credit: #1f6e43;
-  --color-alert: #b3261e;
+  --color-credit: #0e7a41;
+  --color-alert: #c02626;
   --color-caution: #8a5300;
-  /* The guide's link blue, for inline links inside running text only */
-  --color-link: #3860be;
+  /* Inline link blue, reserved for running text only */
+  --color-link: #2b4bff;
   /* Mastercard's consent orange. Reserved for the moment a customer
      agrees to something with legal weight: key facts, a Direct Debit
      Guarantee. Never a call to action. */
   --color-signal: #cf4500;
 
-  --font-sans: var(--font-dm-sans), ui-sans-serif, system-ui, sans-serif;
+  --font-sans: var(--font-manrope), ui-sans-serif, system-ui, sans-serif;
 
   /* ---- Type -----------------------------------------------------------
      Tracking is size-specific, never one value for everything: large text
@@ -67,18 +70,18 @@
      between the steps collapsed and a card heading ended up nearly the
      size of the section title above it.
   */
-  --text-display: clamp(2rem, 0.84rem + 4.93vw, 4rem);
-  --text-display--line-height: 1.05;
-  --text-display--letter-spacing: -0.03em;
-  --text-h2: clamp(1.4rem, 0.91rem + 2.1vw, 2.25rem);
-  --text-h2--line-height: 1.16;
-  --text-h2--letter-spacing: -0.022em;
-  --text-h3: clamp(1.25rem, 1.1rem + 0.62vw, 1.5rem);
-  --text-h3--line-height: 1.28;
-  --text-h3--letter-spacing: -0.015em;
-  --text-lead: clamp(1rem, 0.93rem + 0.31vw, 1.125rem);
+  --text-display: clamp(2.5rem, 1.15rem + 5.4vw, 4.75rem);
+  --text-display--line-height: 0.98;
+  --text-display--letter-spacing: -0.045em;
+  --text-h2: clamp(1.75rem, 1.15rem + 2.35vw, 3rem);
+  --text-h2--line-height: 1.05;
+  --text-h2--letter-spacing: -0.035em;
+  --text-h3: clamp(1.2rem, 1.05rem + 0.62vw, 1.5rem);
+  --text-h3--line-height: 1.22;
+  --text-h3--letter-spacing: -0.022em;
+  --text-lead: clamp(1.0625rem, 1rem + 0.35vw, 1.25rem);
   --text-lead--line-height: 1.5;
-  --text-lead--letter-spacing: -0.005em;
+  --text-lead--letter-spacing: -0.012em;
   /* Body stops at 15px rather than going further. Below that, running
      text on a phone starts costing more in squinting than it gives back
      in lines fitted on screen. */
@@ -93,9 +96,9 @@
      Deliberately skips the 8–12px middle ground: small, medium-large,
      or full pill. Nothing in between.
   */
-  --radius-chip: 6px;
-  --radius-btn: 20px;
-  --radius-card: 40px;
+  --radius-chip: 8px;
+  --radius-btn: 14px;
+  --radius-card: 28px;
   --radius-pill: 999px;
 
   /* Separation on the page is a hairline or a fill, never a glow. The two
@@ -103,8 +106,9 @@
      and menus, and they take the guide's atmospheric shadows: a wide,
      faint halo rather than a drop, so they read as lifted without a
      hard edge anywhere. */
-  --shadow-float: 0 4px 24px 0 rgb(0 0 0 / 0.04);
-  --shadow-lift: 0 24px 48px 0 rgb(0 0 0 / 0.08), 0 2px 6px 0 rgb(0 0 0 / 0.04);
+  --shadow-float: 0 1px 2px 0 rgb(0 0 0 / 0.04), 0 8px 24px 0 rgb(0 0 0 / 0.06);
+  --shadow-lift: 0 28px 60px -18px rgb(0 0 0 / 0.18),
+    0 2px 6px 0 rgb(0 0 0 / 0.05);
 
   --ease-out-soft: cubic-bezier(0.2, 0.7, 0.3, 1);
   /* Front-loaded curve for surfaces that travel a long way: most of
@@ -185,8 +189,9 @@
     background-color: var(--color-canvas);
     color: var(--color-ink);
     font-family: var(--font-sans);
-    /* 450 is load-bearing: softer than 500, firmer than 400 */
-    font-weight: 450;
+    /* 500 reads as a modern geometric grotesque at body size and keeps
+       the bold display weights from feeling like a separate typeface */
+    font-weight: 500;
     font-size: var(--text-base);
     line-height: 1.55;
     /* Let the variable face pick the right optical cut per size */
@@ -199,7 +204,7 @@
   h2,
   h3,
   h4 {
-    font-weight: 500;
+    font-weight: 700;
     text-wrap: balance;
   }
 
@@ -208,13 +213,13 @@
   }
 
   :focus-visible {
-    outline: 2px solid var(--color-coral-deep);
+    outline: 2px solid var(--color-accent-deep);
     outline-offset: 3px;
     border-radius: 4px;
   }
 
   ::selection {
-    background: var(--color-coral);
+    background: var(--color-accent);
     color: var(--color-ink);
   }
 }
@@ -226,9 +231,9 @@
 
   /* The eyebrow is the only uppercase scale on the page */
   .eyebrow {
-    font-size: clamp(0.75rem, 0.68rem + 0.31vw, 0.875rem);
+    font-size: clamp(0.6875rem, 0.64rem + 0.25vw, 0.8125rem);
     line-height: 1;
-    letter-spacing: 0.04em;
+    letter-spacing: 0.1em;
     text-transform: uppercase;
     font-weight: 700;
   }
@@ -1599,7 +1604,7 @@
   }
 
   .locale-widget .locale-panel svg {
-    color: var(--color-coral);
+    color: var(--color-accent);
   }
 }
 
@@ -1608,4 +1613,250 @@
   .locale-panel {
     transition: none;
   }
+}
+
+/* =====================================================================
+   Marketplace motion
+   =====================================================================
+   The marketing surfaces add a small, shared vocabulary of movement on
+   top of the editorial reveals: a trust marquee, a card that lifts and
+   scales its photograph, a light that sweeps across a control, and a
+   slow drift for the soft gradient blobs behind the hero. All of it is
+   decoration, all of it sits behind prefers-reduced-motion, and none of
+   it is required to read anything.
+*/
+
+@layer components {
+  /* ---- Marquee ------------------------------------------------------
+     Two identical tracks sliding left forever. Each track carries its
+     own copy of the content and is exactly as wide as its contents, so
+     the seam is invisible and there is no gap when it wraps. Paused on
+     hover, because a row of awards is a thing people stop to read.
+  */
+  @keyframes marquee {
+    from {
+      transform: translateX(0);
+    }
+    to {
+      transform: translateX(-100%);
+    }
+  }
+
+  .marquee {
+    display: flex;
+    overflow: hidden;
+    mask-image: linear-gradient(
+      to right,
+      transparent,
+      black 6%,
+      black 94%,
+      transparent
+    );
+  }
+
+  .marquee-track {
+    display: flex;
+    flex-shrink: 0;
+    align-items: center;
+    gap: 3.5rem;
+    padding-right: 3.5rem;
+    animation: marquee 38s linear infinite;
+  }
+
+  .marquee:hover .marquee-track {
+    animation-play-state: paused;
+  }
+
+  /* ---- Card lift ----------------------------------------------------
+     The card itself rises two pixels and its photograph scales inside a
+     fixed frame. `translate` is used rather than `transform` so a card
+     can also be a reveal target without the two rules fighting.
+  */
+  .card-lift {
+    transition:
+      translate 320ms var(--ease-out-soft),
+      box-shadow 320ms var(--ease-out-soft);
+  }
+
+  .card-lift img {
+    transition: transform 620ms var(--ease-out-soft);
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .card-lift:hover {
+      translate: 0 -6px;
+      box-shadow: var(--shadow-lift);
+    }
+
+    .card-lift:hover img {
+      transform: scale(1.045);
+    }
+  }
+
+  /* ---- Sheen --------------------------------------------------------
+     A highlight crosses the frame once on hover, as if the card were
+     tipped toward a light. One pseudo-element, clipped, no repaint of
+     the photograph beneath it.
+  */
+  .sheen {
+    position: relative;
+    overflow: hidden;
+  }
+
+  .sheen::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    translate: -120% 0;
+    background: linear-gradient(
+      105deg,
+      transparent 35%,
+      rgb(255 255 255 / 0.28) 50%,
+      transparent 65%
+    );
+    transition: translate 900ms var(--ease-out-soft);
+    pointer-events: none;
+  }
+
+  .group:hover .sheen::after,
+  .sheen:hover::after {
+    translate: 120% 0;
+  }
+
+  /* ---- Soft blobs ---------------------------------------------------
+     Themselves the background of a hero: two blurred colour fields that
+     drift against each other very slowly. Transform only, so they stay
+     on the compositor.
+  */
+  @keyframes blob-drift {
+    0%,
+    100% {
+      transform: translate3d(0, 0, 0) scale(1);
+    }
+    50% {
+      transform: translate3d(2.5rem, -1.75rem, 0) scale(1.08);
+    }
+  }
+
+  .blob {
+    animation: blob-drift 18s ease-in-out infinite;
+    filter: blur(60px);
+  }
+
+  .blob-slow {
+    animation-duration: 26s;
+    animation-direction: reverse;
+  }
+
+  /* ---- Arrow link ---------------------------------------------------
+     A label and an arrow that steps forward on hover. The gap grows and
+     the arrow follows, so the whole control reads as pointing somewhere.
+  */
+  .arrow-link .arrow-link-glyph {
+    transition: translate 220ms var(--ease-out-strong);
+  }
+
+  .arrow-link:hover .arrow-link-glyph {
+    translate: 4px 0;
+  }
+
+  /* ---- Underline tabs ----------------------------------------------
+     The line under an active tab draws in from the left rather than
+     fading, and retracts the same way.
+  */
+  .tab-line {
+    position: relative;
+  }
+
+  .tab-line::after {
+    content: "";
+    position: absolute;
+    inset-inline: 0;
+    bottom: -1px;
+    height: 2px;
+    background: currentColor;
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform 260ms var(--ease-out-strong);
+  }
+
+  .tab-line[data-active="true"]::after,
+  .tab-line:hover::after {
+    transform: scaleX(1);
+  }
+
+  /* ---- Floating badge ----------------------------------------------
+     Small awards and rate chips breathe a couple of pixels, out of phase
+     with each other via --i, so a cluster reads as alive without any of
+     them moving far enough to be distracting.
+  */
+  @keyframes float-soft {
+    0%,
+    100% {
+      transform: translateY(0);
+    }
+    50% {
+      transform: translateY(-6px);
+    }
+  }
+
+  .float-soft {
+    animation: float-soft 5.5s ease-in-out infinite;
+    animation-delay: calc(var(--i, 0) * -1.4s);
+  }
+
+  /* ---- Live dot -----------------------------------------------------
+     A status dot with a slow halo, used beside "online" and "live".
+  */
+  @keyframes live-ring {
+    0% {
+      transform: scale(0.7);
+      opacity: 0.7;
+    }
+    80%,
+    100% {
+      transform: scale(2.4);
+      opacity: 0;
+    }
+  }
+
+  .live-dot::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: 999px;
+    background: currentColor;
+    animation: live-ring 2.4s var(--ease-out-soft) infinite;
+  }
+}
+
+/* ---- Reference homepage typography --------------------------------
+   Aeonik Pro and Inter were pulled from the reference page so the
+   rebuilt home page matches its type exactly. Scoped to .home-ref so
+   the rest of the site keeps Manrope.
+*/
+@font-face {
+  font-family: "Aeonik Pro";
+  src: url("/fonts/Aeonik-Pro-500-1.woff2") format("woff2");
+  font-weight: 500;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Inter";
+  src: url("/fonts/Inter-400-2.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+.home-ref {
+  font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI",
+    Roboto, "Helvetica Neue", Arial, sans-serif;
+}
+
+.home-ref h1,
+.home-ref h2 {
+  font-family: "Aeonik Pro", "Inter", sans-serif;
 }

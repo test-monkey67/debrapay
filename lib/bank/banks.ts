@@ -15,7 +15,7 @@
  * before launch.
  */
 const BANKS: Record<string, string> = {
-  "0925": "Caixa de Crédito",
+  "0925": "Debrapay",
   "0010": "Banco BPI",
   "0033": "Millennium BCP",
   "0035": "Caixa Geral de Depósitos",

@@ -123,7 +123,7 @@ function Login() {
         <div className="-mt-1 flex justify-end">
           <Link
             href="/forgot-password"
-            className="underline-grow text-sm font-medium transition-colors hover:text-coral-deep"
+            className="underline-grow text-sm font-medium transition-colors hover:text-accent-deep"
           >
             {t("auth.forgot")}
           </Link>
@@ -138,7 +138,7 @@ function Login() {
         {t("auth.newHere")}{" "}
         <Link
           href="/open-account"
-          className="font-medium text-ink underline underline-offset-4 transition-colors hover:text-coral-deep"
+          className="font-medium text-ink underline underline-offset-4 transition-colors hover:text-accent-deep"
         >
           {t("site.openAccount")}
         </Link>

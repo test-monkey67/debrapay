@@ -79,7 +79,7 @@ export function PageContent() {
                 key={topic.title}
                 href={topic.href}
                 style={{ "--i": index } as CSSProperties}
-                className="reveal-item lift group rounded-card border border-line bg-lifted p-6 transition-colors duration-200 hover:border-coral/40"
+                className="reveal-item lift group rounded-card border border-line bg-lifted p-6 transition-colors duration-200 hover:border-accent/40"
               >
                 <h2 className="text-h3">{t(topic.title)}</h2>
                 <p className="mt-2.5 text-[0.93rem] text-ink-soft">
@@ -123,7 +123,7 @@ export function PageContent() {
             {[
               {
                 label: t("site.help.contact.email"),
-                value: "hello@caixadecredito.pt",
+                value: "hello@debrapay.com",
                 note: t("site.help.contact.emailNote"),
               },
               {

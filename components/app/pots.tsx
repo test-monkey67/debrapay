@@ -56,7 +56,7 @@ export function PotPortrait({ pot, index = 0 }: { pot: Pot; index?: number }) {
         <Link
           href={`/banking/savings/pots/${pot.id}`}
           aria-label={t("pots.open", { name: pot.name })}
-          className="absolute end-0 bottom-1 inline-flex size-11 translate-x-1/4 items-center justify-center rounded-full bg-lifted text-ink shadow-[var(--shadow-float)] transition-[background-color,transform] duration-200 ease-out-soft group-hover:scale-105 hover:bg-coral"
+          className="absolute end-0 bottom-1 inline-flex size-11 translate-x-1/4 items-center justify-center rounded-full bg-lifted text-ink shadow-[var(--shadow-float)] transition-[background-color,transform] duration-200 ease-out-soft group-hover:scale-105 hover:bg-accent"
         >
           <span className="arrow-swap w-5">
             <span>

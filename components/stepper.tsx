@@ -71,7 +71,7 @@ export function Stepper({
               >
                 <span
                   className={`tnum shrink-0 text-2xl leading-none transition-colors ${
-                    isOpen ? "text-coral-deep" : "text-slate"
+                    isOpen ? "text-accent-deep" : "text-slate"
                   }`}
                 >
                   {i + 1}
@@ -158,7 +158,7 @@ export function ApplicationPanel() {
   const t = useT();
   return (
     <div className="w-full max-w-sm rounded-[1.4rem] bg-lifted p-6">
-      <p className="eyebrow text-coral-deep">{t("stepper.aboutYou")}</p>
+      <p className="eyebrow text-accent-deep">{t("stepper.aboutYou")}</p>
       <div className="mt-5 flex flex-col gap-4">
         {[
           { label: t("stepper.fullName"), value: "A. Whitlock" },
@@ -173,7 +173,7 @@ export function ApplicationPanel() {
           </div>
         ))}
       </div>
-      <div className="mt-6 rounded-pill bg-coral px-5 py-2.5 text-center font-medium text-ink">
+      <div className="mt-6 rounded-pill bg-accent px-5 py-2.5 text-center font-medium text-ink">
         {t("ui.continue")}
       </div>
     </div>
@@ -184,7 +184,7 @@ export function IdCheckPanel() {
   const t = useT();
   return (
     <div className="w-full max-w-sm rounded-[1.4rem] bg-lifted p-6">
-      <p className="eyebrow text-coral-deep">{t("stepper.photoId")}</p>
+      <p className="eyebrow text-accent-deep">{t("stepper.photoId")}</p>
       <div className="mt-5 aspect-[1.586/1] rounded-[1rem] bg-canvas p-4">
         <div className="flex h-full flex-col justify-between">
           <div className="flex items-start justify-between">
@@ -205,10 +205,10 @@ export function IdCheckPanel() {
           fill="none"
           aria-hidden="true"
         >
-          <circle cx="9" cy="9" r="9" className="fill-coral/25" />
+          <circle cx="9" cy="9" r="9" className="fill-accent/25" />
           <path
             d="M5.4 9.3l2.4 2.3 4.8-5"
-            stroke="#D24A22"
+            stroke="#486600"
             strokeWidth="1.6"
             strokeLinecap="round"
             strokeLinejoin="round"

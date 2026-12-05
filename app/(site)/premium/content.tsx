@@ -108,14 +108,14 @@ export function PageContent() {
                 style={{ "--i": index } as CSSProperties}
                 className={`reveal-item flex flex-col rounded-card border p-7 ${
                   plan.featured
-                    ? "border-coral bg-lifted"
+                    ? "border-accent bg-lifted"
                     : "border-line bg-lifted"
                 }`}
               >
                 <div className="flex items-center justify-between gap-3">
                   <h3 className="text-h3">{t(plan.name)}</h3>
                   {plan.featured ? (
-                    <span className="rounded-pill bg-coral/15 px-3 py-1 text-[0.72rem] uppercase tracking-[0.12em] text-coral-deep">
+                    <span className="rounded-pill bg-accent/15 px-3 py-1 text-[0.72rem] uppercase tracking-[0.12em] text-accent-deep">
                       {t("site.premium.plans.mostChosen")}
                     </span>
                   ) : null}
@@ -141,7 +141,7 @@ export function PageContent() {
                         viewBox="0 0 16 16"
                         fill="none"
                         aria-hidden="true"
-                        className="mt-1 shrink-0 text-coral-deep"
+                        className="mt-1 shrink-0 text-accent-deep"
                       >
                         <path
                           d="M3 8.4l3.2 3.1L13 4.8"

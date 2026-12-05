@@ -173,7 +173,7 @@ function VerifyEmail() {
           {t("auth.verify.already")}{" "}
           <Link
             href="/login"
-            className="font-medium text-ink underline underline-offset-4 transition-colors hover:text-coral-deep"
+            className="font-medium text-ink underline underline-offset-4 transition-colors hover:text-accent-deep"
           >
             {t("auth.signIn")}
           </Link>
@@ -228,7 +228,7 @@ function VerifyEmail() {
           type="button"
           disabled={busy || cooldown > 0}
           onClick={() => void sendCode()}
-          className="text-sm font-medium underline underline-offset-4 transition-colors hover:text-coral-deep disabled:text-slate disabled:no-underline"
+          className="text-sm font-medium underline underline-offset-4 transition-colors hover:text-accent-deep disabled:text-slate disabled:no-underline"
         >
           {cooldown > 0 ? t("auth.verify.resent") : t("auth.sendNewCode")}
         </button>
@@ -244,7 +244,7 @@ function VerifyEmail() {
             setWrong(false);
             setError(undefined);
           }}
-          className="font-medium text-ink underline underline-offset-4 transition-colors hover:text-coral-deep"
+          className="font-medium text-ink underline underline-offset-4 transition-colors hover:text-accent-deep"
         >
           {t("auth.verify.useAnother")}
         </button>

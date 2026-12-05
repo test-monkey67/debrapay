@@ -268,7 +268,7 @@ function CodeDialog({
                   close(() => onFail(e));
                 }
               }}
-              className="shrink-0 font-medium underline underline-offset-4 transition-colors hover:text-coral-deep disabled:text-slate disabled:no-underline"
+              className="shrink-0 font-medium underline underline-offset-4 transition-colors hover:text-accent-deep disabled:text-slate disabled:no-underline"
             >
               {resent && !expired
                 ? t("auth.codeSentAgain")

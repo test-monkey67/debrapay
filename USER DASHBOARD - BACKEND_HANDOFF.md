@@ -1,7 +1,7 @@
-# Caixa de Crédito — backend handoff
+# Debrapay — backend handoff
 
 **From:** frontend
-**For:** the API service behind `NEXT_PUBLIC_API_URL` (`https://api.caixacred.com`)
+**For:** the API service behind `NEXT_PUBLIC_API_URL` (`https://api.debrapay.com`)
 **Written against:** the API endpoint specification you sent, and — for §3 — a direct
 probe of the live service, because the contract of record at `/docs` is not served
 there (`/docs` and `/openapi.json` both `404`).
@@ -55,7 +55,7 @@ today.** §3 is every route we can confirm you answer; §4 is everything else, a
 - `NEXT_PUBLIC_API_URL` **set** → requests go over HTTP to your service, with
   `credentials: "include"` and a bearer access token taken from memory.
 - `NEXT_PUBLIC_API_URL` **unset** → the app refuses every request with
-  *"This app is not pointed at Caixa de Crédito"* rather than talking to the
+  *"This app is not pointed at Debrapay"* rather than talking to the
   page's own origin. There is no mock to fall back to. See `.env.example`.
 
 Two things follow from there being no mock:
@@ -199,7 +199,7 @@ Every non-2xx the front end understands looks like this:
 - `code` is mostly for us, but see §2.2 — the authorisation flow does branch on it.
 
 **This is not what the live service sends today**, and this is the cheapest thing on
-the list to fix. Probing `https://api.caixacred.com` returns **three** shapes:
+the list to fix. Probing `https://api.debrapay.com` returns **three** shapes:
 
 | what | body |
 | ---- | ---- |
@@ -327,7 +327,7 @@ Your service decides, and the client follows.
 
 ## 3. Already shipped, verified against the live service
 
-Not per a status note — by probing `https://api.caixacred.com` directly. A `401` or
+Not per a status note — by probing `https://api.debrapay.com` directly. A `401` or
 `405` means your router has the path (it is asking for a token, or refusing the
 method); a `404` means it is not there. Every route below answered. The mapping pass
 described in §1.5 added routes from your route table that this probe did not

@@ -80,7 +80,7 @@ isOpen
 isSpend
 isTooYoung
 isVertical
-role="Co-owner of Café Kestrel, Lisbon, banking with Caixa de Crédito since 2021"
+role="Co-owner of Café Kestrel, Lisbon, banking with Debrapay since 2021"
 role="alert"
 role="combobox"
 role="group"

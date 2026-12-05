@@ -54,7 +54,7 @@ export function LocaleWidget() {
         aria-haspopup="true"
         aria-controls={panelId}
         onClick={() => setOpen((value) => !value)}
-        className="locale-trigger flex size-11 items-center justify-center rounded-full border border-line bg-lifted text-ink shadow-[var(--shadow-float)] transition-colors duration-200 hover:bg-canvas focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-coral"
+        className="locale-trigger flex size-11 items-center justify-center rounded-full border border-line bg-lifted text-ink shadow-[var(--shadow-float)] transition-colors duration-200 hover:bg-canvas focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
       >
         <Globe aria-hidden="true" className="size-5" strokeWidth={1.75} />
       </button>
@@ -80,7 +80,7 @@ export function LocaleWidget() {
                   setOpen(false);
                   trigger.current?.focus();
                 }}
-                className={`flex min-h-11 w-full items-center gap-3 rounded-btn px-3 text-start font-medium transition-colors duration-200 hover:bg-canvas focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-coral ${
+                className={`flex min-h-11 w-full items-center gap-3 rounded-btn px-3 text-start font-medium transition-colors duration-200 hover:bg-canvas focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-accent ${
                   current ? "text-ink" : "text-ink-soft"
                 }`}
               >
@@ -90,7 +90,7 @@ export function LocaleWidget() {
                 {current ? (
                   <Check
                     aria-hidden="true"
-                    className="size-4 shrink-0 text-coral-deep"
+                    className="size-4 shrink-0 text-accent-deep"
                     strokeWidth={2}
                   />
                 ) : null}

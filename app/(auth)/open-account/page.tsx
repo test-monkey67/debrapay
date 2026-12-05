@@ -212,7 +212,7 @@ export default function OpenAccountPage() {
         {t("auth.open.already")}{" "}
         <Link
           href="/login"
-          className="font-medium text-ink underline underline-offset-4 transition-colors hover:text-coral-deep"
+          className="font-medium text-ink underline underline-offset-4 transition-colors hover:text-accent-deep"
         >
           {t("auth.signIn")}
         </Link>

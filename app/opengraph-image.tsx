@@ -1,7 +1,7 @@
 import { ImageResponse } from "next/og";
 
 /**
- * The card that appears when a Caixa de Crédito link is pasted into a chat, a post
+ * The card that appears when a Debrapay link is pasted into a chat, a post
  * or a message. Generated rather than committed as a PNG, so it stays in
  * step with the palette and there is no binary to re-export by hand.
  *
@@ -16,16 +16,16 @@ import { ImageResponse } from "next/og";
  * ASSETS.md), this should point at the same asset.
  */
 
-export const alt = "Caixa de Crédito, private bank";
+export const alt = "Debrapay, private bank";
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 
-const CORAL = "#ff7a45";
-const INK = "#141413";
-const CANVAS = "#f3f0ee";
+const CORAL = "#c9f24d";
+const INK = "#0b0b0f";
+const CANVAS = "#ffffff";
 
 /**
- * DM Sans, fetched as the wordmark's own face rather than settling for
+ * Manrope, fetched as the wordmark's own face rather than settling for
  * whatever sans the renderer defaults to.
  *
  * The old User-Agent is deliberate. Google serves woff2 to anything it
@@ -35,10 +35,10 @@ const CANVAS = "#f3f0ee";
  * Wrapped, because this is a network call inside a build. A font that
  * cannot be reached should cost the card its typeface, not the deploy.
  */
-async function dmSans() {
+async function brandFont() {
   try {
     const css = await fetch(
-      "https://fonts.googleapis.com/css2?family=DM+Sans:wght@500",
+      "https://fonts.googleapis.com/css2?family=Manrope:wght@800",
       {
         headers: {
           "User-Agent":
@@ -52,9 +52,9 @@ async function dmSans() {
 
     const data = await fetch(url).then((response) => response.arrayBuffer());
     return {
-      name: "DM Sans",
+      name: "Manrope",
       data,
-      weight: 500 as const,
+      weight: 800 as const,
       style: "normal" as const,
     };
   } catch {
@@ -63,7 +63,7 @@ async function dmSans() {
 }
 
 export default async function OpengraphImage() {
-  const font = await dmSans();
+  const font = await brandFont();
 
   return new ImageResponse(
     <div
@@ -73,8 +73,8 @@ export default async function OpengraphImage() {
         display: "flex",
         alignItems: "center",
         backgroundColor: CORAL,
-        color: "#ffffff",
-        fontFamily: "DM Sans",
+        color: INK,
+        fontFamily: "Manrope",
         overflow: "hidden",
       }}
     >
@@ -93,12 +93,12 @@ export default async function OpengraphImage() {
         <div
           style={{
             fontSize: 132,
-            fontWeight: 500,
+            fontWeight: 800,
             letterSpacing: "-0.05em",
             lineHeight: 1,
           }}
         >
-          Caixa de Crédito
+          Debrapay
         </div>
         {/* The one uppercase scale the type system has: the eyebrow,
               and the card's own "DEBIT", are both caps opened up rather
@@ -150,11 +150,11 @@ export default async function OpengraphImage() {
                the bottom-left instead of the bottom-right. On its own
                the card is read whole and the navy sits in the corner;
                here that corner is past the edge of the frame, which
-               left the visible half a coral rectangle on a coral
+               left the visible half a accent rectangle on a accent
                ground. Turned this way the deep end pools where the card
                is actually in shot, and it separates. */
           backgroundImage:
-            "linear-gradient(200deg, #ff8f57 0%, #ff7a45 30%, #e2542a 62%, #0f2136 100%)",
+            "linear-gradient(200deg, #31313a 0%, #1a1a21 34%, #0b0b0f 70%)",
           /* A hairline, not a shadow. Separation on this brand is a
                line or a fill; nothing glows. */
           border: "1px solid rgba(255,255,255,0.3)",
@@ -186,11 +186,12 @@ export default async function OpengraphImage() {
           <span
             style={{
               fontSize: 29,
-              letterSpacing: "-0.02em",
-              color: INK,
+              letterSpacing: "-0.04em",
+              color: "#ffffff",
+              fontWeight: 800,
             }}
           >
-            Caixa de Crédito
+            Debrapay
           </span>
         </div>
 

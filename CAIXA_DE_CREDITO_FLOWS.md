@@ -1,4 +1,4 @@
-# Caixa de Crédito — Send, Deposit and Withdraw Documentation
+# Debrapay — Send, Deposit and Withdraw Documentation
 
 **A product-flow and business-logic specification.**
 No code, no endpoints, no provider contracts. This document defines what the three
@@ -7,7 +7,7 @@ still has to be decided before any of it is built.
 
 |                  |                                                                                                                         |
 | ---------------- | ----------------------------------------------------------------------------------------------------------------------- |
-| Product name     | **Caixa de Crédito**                                                                                                    |
+| Product name     | **Debrapay**                                                                                                    |
 | Market           | Portugal                                                                                                                |
 | Currency assumed | **EUR (€)** — see [§G.1](#g1-currency--the-blocking-decision)                                                           |
 | Document date    | 11 October 2026                                                                                                         |
@@ -68,14 +68,14 @@ software sandbox, or nothing at all is **not determinable from this repository**
 and must be established before this specification is treated as describing a real
 product. **Unverified.**
 
-The name **Caixa de Crédito** appears nowhere in the repository. It should be
+The name **Debrapay** appears nowhere in the repository. It should be
 treated as a brand for a product that does not exist yet, not as a rename of
 something that does.
 
 > **Compliance flag.** The brief states the name must not be read as implying
 > licensing status, regulator, parent institution, or customer-fund protection.
 > That instruction is correct and the reverse is also true: nothing in this
-> repository establishes that Caixa de Crédito _may_ hold customer funds, and the
+> repository establishes that Debrapay _may_ hold customer funds, and the
 > name of a "caixa" (a savings bank / credit institution) is a loaded one in
 > Portugal. **Review required before the name is used publicly.**
 
@@ -230,7 +230,7 @@ Do not build on any of these until they are confirmed:
 
 - That the service behind `NEXT_PUBLIC_API_URL` exists, is contracted, and holds
   real customer funds.
-- That Caixa de Crédito has, or is applying for, any licence or authorisation.
+- That Debrapay has, or is applying for, any licence or authorisation.
 - That the product will hold a **receiving IBAN** in its own name, which is what
   makes Flow B's bank-transfer journey possible at all.
 - That it can **send** external payouts (Flow C) — the ability to receive does
@@ -251,7 +251,7 @@ the honest position today is:
 
 | Method                               | State                                                                       | May be shown?                                 |
 | ------------------------------------ | --------------------------------------------------------------------------- | --------------------------------------------- |
-| To another Caixa de Crédito customer | Partially — the _concept_ exists (book transfer), the _identifier_ does not | **Only once the identifier is decided**       |
+| To another Debrapay customer | Partially — the _concept_ exists (book transfer), the _identifier_ does not | **Only once the identifier is decided**       |
 | To an external bank account by IBAN  | Conceptually yes; nothing Portuguese-shaped is built                        | **Only after the SEPA pieces are contracted** |
 | By phone number (MB WAY / SPIN)      | No evidence of any integration                                              | **No. Unresolved.**                           |
 
@@ -260,7 +260,7 @@ methods, and treat B.3 as a separate, later piece of work gated on a signed
 provider agreement. Do not show a greyed-out MB WAY option in the meantime — an
 option that can never be enabled is worse than an absent one.
 
-## B.1 Internal transfer — between Caixa de Crédito customers
+## B.1 Internal transfer — between Debrapay customers
 
 > **The blocking finding.** The brief proposes username as the primary internal
 > identifier. **A username does not exist in this product.** `Customer` is
@@ -341,7 +341,7 @@ identity.
 An internal transfer is not a payment. It is a book transfer inside one ledger:
 it cannot be recalled by a bank the way a SEPA payment can, it has no scheme
 reference, and it cannot "fail at the far end" in the way an external payment
-can. The UI should say so — _"This moves money inside Caixa de Crédito. It
+can. The UI should say so — _"This moves money inside Debrapay. It
 arrives immediately and cannot be recalled."_ — because a customer who thinks
 they have sent a SEPA payment will expect SEPA's rules.
 
@@ -365,7 +365,7 @@ what the customer is told:
 | ------------------------------------------- | -------------------------------------------------------------------------------- | ----------------------------------------------- |
 | **SEPA Credit Transfer (SCT)**              | The standard euro credit transfer. Credited by the end of the next business day. | Not instant.                                    |
 | **SEPA Instant Credit Transfer (SCT Inst)** | Euro credit transfer with a maximum execution time of **10 seconds**, 24/7/365.  | Not guaranteed for every destination or amount. |
-| **Internal book transfer**                  | Within Caixa de Crédito.                                                         | Not a SEPA payment at all.                      |
+| **Internal book transfer**                  | Within Debrapay.                                                         | Not a SEPA payment at all.                      |
 
 **Never promise instant arrival unless the specific transaction is on a rail that
 guarantees it, to a destination that is reachable, at an amount the rail
@@ -567,7 +567,7 @@ Including it requires a provider that supports card acquiring.
 
 If it is ever contracted, the journey is as the brief describes: choose card,
 enter amount, select/add a card **through a compliant provider UI** (the card
-data must never touch Caixa de Crédito's own forms), validate, show the charge
+data must never touch Debrapay's own forms), validate, show the charge
 and the expected credit, complete cardholder authentication, track the provider's
 authoritative status, and credit only under confirmed authorisation and
 settlement.
@@ -997,7 +997,7 @@ and consistently. The repository currently says two different UK figures.
 | 12  | The **reference field** rules for SEPA credit transfers                                                                                                                       | [§E.2](#e2-send--external-iban)                        | EPC rulebooks                                            |
 | 13  | Whether **cheques** remain a meaningful retail instrument in Portugal                                                                                                         | [§C.4](#c4-cheque)                                     | Banco de Portugal                                        |
 | 14  | The status of **PSD3 / PSR** and anything already in force affecting SCA and payment-flow UX                                                                                  | SCA design                                             | European Commission; EBA                                 |
-| 15  | Banco de Portugal's **public register** of authorised institutions, and how to verify an entity                                                                               | Verifying what Caixa de Crédito may claim              | Banco de Portugal                                        |
+| 15  | Banco de Portugal's **public register** of authorised institutions, and how to verify an entity                                                                               | Verifying what Debrapay may claim              | Banco de Portugal                                        |
 
 ## H.2 Primary sources to read
 
@@ -1349,7 +1349,7 @@ language, not the shortest.
 | Withdrawals distinct from ATM cash withdrawals                          | [§D.0](#d0-the-redefinition-and-why-it-matters)                                                                                           |
 | Every journey has confirmation, trusted status, error recovery, history | [§F](#f-status-and-error-matrix)                                                                                                          |
 | Unsupported features marked unresolved, not invented                    | [§B.3](#b3-phone-number-transfer-mb-way--spin), [§C.2](#c2-debit-card-deposit), [§C.3](#c3-pay-by-bank--open-banking), [§C.4](#c4-cheque) |
-| Bank named Caixa de Crédito throughout                                  | This document; **not yet in the product**                                                                                                 |
+| Bank named Debrapay throughout                                  | This document; **not yet in the product**                                                                                                 |
 | No bank address or phone number anywhere                                | **Violated today** — ~10 places, [§A.3](#a3-the-gap-the-repository-is-uk-shaped-from-end-to-end)                                          |
 | Support via an online contact form                                      | [§I](#i-contact-page-specification)                                                                                                       |
 | Email alerts defined for every relevant status                          | [§J](#j-email-alert-catalogue)                                                                                                            |

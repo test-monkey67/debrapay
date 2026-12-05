@@ -4,7 +4,7 @@ import { AppShell } from "@/components/app/shell";
 export const metadata: Metadata = {
   title: {
     default: "Online banking",
-    template: "%s | Caixa de Crédito online banking",
+    template: "%s | Debrapay online banking",
   },
   // Signed-in screens have nothing to offer a crawler, and a search
   // result that lands on a sign-in redirect is a broken promise.

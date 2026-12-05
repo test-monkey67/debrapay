@@ -28,9 +28,10 @@ export function AuthFrame({ children }: Readonly<{ children: ReactNode }>) {
         <header className="flex items-center justify-between gap-4">
           <Link
             href="/"
-            className="text-[1.3rem] font-bold tracking-[-0.03em] transition-colors duration-200 hover:text-coral-deep"
+            className="inline-flex items-center gap-1.5 text-[1.3rem] font-extrabold tracking-[-0.05em] transition-colors duration-200 hover:text-ink-soft"
           >
-            Caixa de Crédito
+            debrapay
+            <span className="size-2 rounded-full bg-accent-deep" />
           </Link>
           <div className="flex items-center gap-4">
             <Link
@@ -66,6 +67,10 @@ export function AuthFrame({ children }: Readonly<{ children: ReactNode }>) {
           aria-hidden="true"
           className="sticky top-4 isolate flex h-[calc(100dvh-2rem)] flex-col justify-between overflow-hidden rounded-card bg-ink p-14 text-canvas"
         >
+          <span
+            aria-hidden="true"
+            className="pointer-events-none absolute -top-24 -right-20 -z-10 size-80 rounded-full bg-accent/20 blur-3xl"
+          />
           <svg
             viewBox="0 0 600 800"
             fill="none"
@@ -74,13 +79,13 @@ export function AuthFrame({ children }: Readonly<{ children: ReactNode }>) {
           >
             <path
               d="M-40 620C120 420 300 380 420 430c90 38 150 110 220 240"
-              stroke="#FF9A6D"
+              stroke="#C9F24D"
               strokeWidth="1.25"
               strokeLinecap="round"
             />
             <path
               d="M-60 200C160 120 420 150 660 60"
-              stroke="#FF9A6D"
+              stroke="#C9F24D"
               strokeOpacity="0.4"
               strokeWidth="1"
               strokeLinecap="round"

@@ -94,7 +94,7 @@ export default function StatementPage() {
     );
     const link = document.createElement("a");
     link.href = url;
-    link.download = `caixa-de-credito-${statement.period}-${statement.account.nib.slice(-4)}.csv`;
+    link.download = `debrapay-${statement.period}-${statement.account.nib.slice(-4)}.csv`;
     link.click();
     URL.revokeObjectURL(url);
     setCopied(true);
@@ -158,7 +158,7 @@ export default function StatementPage() {
       >
         <div className="flex flex-wrap items-start justify-between gap-6">
           <div className="flex flex-col gap-1">
-            <p className="font-medium">Caixa de Crédito</p>
+            <p className="font-medium">Debrapay</p>
             <p className="text-sm text-slate">{t("bank.stmt.subtitle")}</p>
           </div>
           <div className="text-sm sm:text-right">
