@@ -5,6 +5,8 @@ export type NavLink = {
   key: MessageKey;
   href: string;
   descKey?: MessageKey;
+  /** A small photograph for the menu row, treated in the brand's blue. */
+  image?: string;
 };
 
 export type NavGroup = {
@@ -34,16 +36,19 @@ export const personal: NavGroup = {
           key: "site.nav.currentAccount",
           href: "/current-account",
           descKey: "site.nav.currentAccountDesc",
+          image: "/images/photos/handshake.jpg",
         },
         {
           key: "site.nav.jointAccounts",
           href: "/joint-accounts",
           descKey: "site.nav.jointAccountsDesc",
+          image: "/images/photos/team-table.jpg",
         },
         {
           key: "site.nav.premium",
           href: "/premium",
           descKey: "site.nav.premiumDesc",
+          image: "/images/photos/advisor.jpg",
         },
       ],
     },
@@ -54,11 +59,13 @@ export const personal: NavGroup = {
           key: "site.nav.savings",
           href: "/savings",
           descKey: "site.nav.savingsDesc",
+          image: "/images/photos/whiteboard.jpg",
         },
         {
           key: "site.nav.investments",
           href: "/investments",
           descKey: "site.nav.investmentsDesc",
+          image: "/images/photos/towers.jpg",
         },
       ],
     },
@@ -69,6 +76,7 @@ export const personal: NavGroup = {
           key: "site.nav.loans",
           href: "/loans",
           descKey: "site.nav.loansDesc",
+          image: "/images/photos/desk-phone.jpg",
         },
       ],
     },
@@ -85,6 +93,7 @@ export const business: NavGroup = {
           key: "site.nav.businessAccount",
           href: "/business-account",
           descKey: "site.nav.businessAccountDesc",
+          image: "/images/photos/office-interior.jpg",
         },
       ],
     },
@@ -95,6 +104,7 @@ export const business: NavGroup = {
           key: "site.helpCentre",
           href: "/help",
           descKey: "site.nav.helpCentreDesc",
+          image: "/images/photos/support-phone.jpg",
         },
       ],
     },

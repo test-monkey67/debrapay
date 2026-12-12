@@ -216,7 +216,7 @@ function Way({
     <>
       <span
         aria-hidden="true"
-        className="flex size-11 items-center justify-center rounded-full bg-canvas text-ink transition-colors duration-200 group-hover:bg-accent"
+        className="flex size-11 items-center justify-center rounded-full bg-canvas text-ink transition-colors duration-200 group-hover:bg-accent group-hover:text-canvas"
       >
         {icon}
       </span>

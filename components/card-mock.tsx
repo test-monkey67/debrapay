@@ -53,7 +53,7 @@ export function CardMock({ className = "" }: { className?: string }) {
       <div className="relative flex h-full flex-col justify-between p-6 sm:p-7">
         <div className="flex items-start justify-between">
           <span className="flex items-center gap-1.5 text-[1.02rem] font-extrabold tracking-[-0.04em]">
-            <span className="inline-flex size-5 items-center justify-center rounded-[6px] bg-accent text-ink">
+            <span className="inline-flex size-5 items-center justify-center rounded-[6px] bg-accent text-white">
               <svg width="11" height="11" viewBox="0 0 15 15" fill="none">
                 <path
                   d="M3 2.4h3.7a5 5 0 0 1 0 10H3v-10Z"

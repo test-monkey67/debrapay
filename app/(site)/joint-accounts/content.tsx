@@ -41,6 +41,7 @@ export function PageContent() {
         ]}
         primary={{ href: "/joint-accounts", label: t("site.joint.openAccount") }}
         tone="bg-blush"
+        photo="/images/photos/support-phone.jpg"
         aside={
           <Image
             src={images.coupleWalking.src}

@@ -20,9 +20,13 @@ export function AuthHeading({
 }) {
   return (
     <div className="flex flex-col gap-3">
-      <h1 className="enter-uncover text-h2">{title}</h1>
+      <h1 className="enter-uncover text-[clamp(1.9rem,1.4rem+1.6vw,2.5rem)] leading-[1.05] font-medium tracking-[-0.03em]">
+        {title}
+      </h1>
       {lead ? (
-        <p className="enter text-slate [--enter-delay:80ms]">{lead}</p>
+        <p className="enter text-[0.95rem] leading-relaxed text-slate [--enter-delay:80ms]">
+          {lead}
+        </p>
       ) : null}
     </div>
   );

@@ -33,6 +33,7 @@ import {
 } from "@/lib/bank/hooks";
 import { activeHref, primaryNav, secondaryNav, tabNav } from "@/lib/bank/nav";
 import { adoptProfileLocale, useT } from "@/lib/i18n";
+import { Wordmark } from "@/components/wordmark";
 import { AuthoriseProvider } from "./authorise";
 import { CommandPalette } from "./command-palette";
 import { ConfirmProvider, Sheet } from "./overlay";
@@ -214,14 +215,12 @@ function Rail({ name, email }: { name: string | null; email?: string }) {
       className="fixed top-4 bottom-4 start-4 z-40 hidden w-[16.5rem] flex-col rounded-card border border-line bg-canvas px-4 py-6 shadow-[var(--shadow-float)] lg:flex"
     >
       <div className="flex items-center justify-between px-3">
-        <Link
+        <Wordmark
           href="/banking"
-          aria-label={t("shell.homeAria")}
-          className="inline-flex items-center gap-1.5 px-1 text-[1.3rem] font-extrabold tracking-[-0.05em] transition-colors duration-200 hover:text-ink-soft"
-        >
-          debrapay
-          <span className="size-2 rounded-full bg-accent-deep" />
-        </Link>
+          label={t("shell.homeAria")}
+          className="px-1"
+          imgClassName="h-[24px] w-auto"
+        />
       </div>
 
       <nav className="mt-8 flex min-h-0 flex-1 flex-col overflow-y-auto">
@@ -268,7 +267,7 @@ function Rail({ name, email }: { name: string | null; email?: string }) {
       <div className="mt-5 flex items-center gap-3 border-t border-line px-2 pt-5">
         <span
           aria-hidden="true"
-          className="flex size-9 shrink-0 items-center justify-center rounded-full bg-accent text-sm font-semibold text-ink"
+          className="flex size-9 shrink-0 items-center justify-center rounded-full bg-accent text-sm font-semibold text-canvas"
         >
           {name ? initials(name) : ""}
         </span>
@@ -327,7 +326,7 @@ function RailLink({
       <span className="flex-1">{t(item.key)}</span>
       {badge ? (
         <span
-          className={`badge-pop tnum min-w-5 rounded-pill px-1.5 text-center text-xs leading-5 font-medium ${current ? "bg-accent text-ink" : "bg-ink text-canvas"}`}
+          className={`badge-pop tnum min-w-5 rounded-pill px-1.5 text-center text-xs leading-5 font-medium ${current ? "bg-accent text-canvas" : "bg-ink text-canvas"}`}
         >
           {badge > 9 ? "9+" : badge}
           <span className="sr-only"> {t("shell.unread")}</span>
@@ -374,13 +373,12 @@ function TopBar({
   return (
     <header className="sticky top-3 z-30 px-3 pt-3 sm:top-4 sm:px-8 sm:pt-4">
       <div className="material relative mx-auto flex max-w-[1280px] items-center gap-2 rounded-pill border border-line bg-canvas/85 py-1.5 pe-1.5 ps-5 backdrop-blur-xl backdrop-saturate-150 lg:ps-1.5">
-        <Link
+        <Wordmark
           href="/banking"
-          className="inline-flex items-center gap-1 text-[1.2rem] font-extrabold tracking-[-0.05em] lg:hidden"
-        >
-          debrapay
-          <span className="size-1.5 rounded-full bg-accent-deep" />
-        </Link>
+          label={t("shell.homeAria")}
+          className="lg:hidden"
+          imgClassName="h-[20px] w-auto"
+        />
 
         {/* A desk has room to advertise search; a phone keeps it in the
             More sheet, where it is not sharing a row with the name of
@@ -416,7 +414,7 @@ function TopBar({
           <Link
             href="/banking/settings/profile"
             aria-label={t("shell.yourProfile")}
-            className="tap inline-flex size-11 items-center justify-center rounded-full bg-accent text-sm font-semibold text-ink transition-[transform,background-color] duration-200 ease-out-soft hover:bg-accent hover:text-ink active:scale-95 max-lg:hidden"
+            className="tap inline-flex size-11 items-center justify-center rounded-full bg-accent text-sm font-semibold text-canvas transition-[transform,background-color] duration-200 ease-out-soft hover:bg-accent-deep hover:text-canvas active:scale-95 max-lg:hidden"
           >
             {name ? (
               initials(name)
@@ -519,7 +517,7 @@ function AccountMenu({
               <div className="flex items-center gap-3 px-3 pt-1 pb-3">
                 <span
                   aria-hidden="true"
-                  className="flex size-9 shrink-0 items-center justify-center rounded-full bg-accent text-sm font-semibold text-ink"
+                  className="flex size-9 shrink-0 items-center justify-center rounded-full bg-accent text-sm font-semibold text-canvas"
                 >
                   {initials(name)}
                 </span>
@@ -798,10 +796,10 @@ function MoreTile({
       <span
         className={`relative flex size-12 items-center justify-center rounded-full transition-[background-color,transform] duration-200 ease-out-soft group-active:scale-95 min-[400px]:size-14 ${
           current
-            ? "bg-accent text-ink"
+            ? "bg-accent text-canvas"
             : tone === "alert"
               ? "bg-blush text-alert"
-              : "bg-canvas text-ink group-hover:bg-accent"
+              : "bg-canvas text-ink group-hover:bg-accent group-hover:text-canvas"
         }`}
       >
         <Icon aria-hidden="true" className="size-5" strokeWidth={1.75} />
@@ -809,7 +807,7 @@ function MoreTile({
           /* On the disc rather than at the end of a row: in a grid there
              is no row end for it to sit at, and the count belongs to the
              glyph anyway. */
-          <span className="badge-pop tnum absolute -top-0.5 -right-0.5 min-w-5 rounded-pill bg-accent px-1.5 text-center text-xs leading-5 font-medium text-ink ring-2 ring-lifted">
+          <span className="badge-pop tnum absolute -top-0.5 -right-0.5 min-w-5 rounded-pill bg-accent px-1.5 text-center text-xs leading-5 font-medium text-canvas ring-2 ring-lifted">
             {count > 9 ? "9+" : count}
             <span className="sr-only"> {t("shell.unread")}</span>
           </span>

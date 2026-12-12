@@ -89,6 +89,7 @@ export function PageContent() {
         ]}
         primary={{ href: "/premium", label: t("site.premium.hero.comparePlans") }}
         tone="bg-butter"
+        photo="/images/photos/celebrate.jpg"
         aside={<CardMock className="ml-auto" />}
       />
 

@@ -65,6 +65,7 @@ export function PageContent() {
         ]}
         primary={{ href: "/current-account", label: t("site.openAccount") }}
         tone="bg-sky"
+        photo="/images/photos/desk-phone.jpg"
         aside={<CardMock className="ml-auto" />}
       />
 

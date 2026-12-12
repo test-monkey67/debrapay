@@ -10,7 +10,7 @@ export function Container({
   className?: string;
 }) {
   return (
-    <div className={`mx-auto w-full max-w-[1440px] px-5 sm:px-10 ${className}`}>
+    <div className={`mx-auto w-full max-w-[1040px] px-5 ${className}`}>
       {children}
     </div>
   );
@@ -34,27 +34,24 @@ export function Section({
 }
 
 /**
- * The hovered state arrives as a wipe rather than a crossfade; see
- * `.sweep` and SweepFace. Nothing here changes colour on hover, because
- * the face carries the whole hovered state.
+ * A pill that carries its arrow in a circle of the opposite ground, the
+ * way the reference controls do: the label is the statement, the disc is
+ * the destination. The disc steps forward on hover and the ground
+ * darkens a step, which is the whole interaction.
  */
 const buttonBase =
-  "sweep group/btn inline-flex items-center justify-center gap-2 tap rounded-pill border-[1.5px] px-6 py-3 text-[0.95rem] font-bold tracking-[-0.01em] [--sweep-edge:1.5px] [--sweep-radius:var(--radius-pill)] transition-transform duration-200 ease-out-soft active:scale-[0.97]";
+  "group/btn inline-flex items-center justify-center gap-3 tap rounded-pill border px-5 py-2.5 text-sm font-medium tracking-[-0.005em] transition-colors duration-200 ease-out-soft active:scale-[0.98]";
 
-/**
- * Accent is bright lime, so it always takes ink text. The arriving face
- * is a colour that clears its own label too.
- */
 const buttonTones = {
   primary:
-    "border-ink bg-ink text-canvas [--sweep-fill:var(--color-accent)] [--sweep-ink:var(--color-ink)]",
+    "border-ink bg-ink text-canvas hover:bg-black [--chip-bg:var(--color-canvas)] [--chip-ink:var(--color-ink)]",
   accent:
-    "border-accent bg-accent text-ink [--sweep-fill:var(--color-ink)] [--sweep-ink:var(--color-canvas)]",
-  ink: "border-ink bg-ink text-canvas [--sweep-fill:var(--color-accent)] [--sweep-ink:var(--color-ink)]",
+    "border-accent bg-accent text-white hover:bg-accent-deep [--chip-bg:var(--color-canvas)] [--chip-ink:var(--color-accent)]",
+  ink: "border-ink bg-ink text-canvas hover:bg-black [--chip-bg:var(--color-canvas)] [--chip-ink:var(--color-ink)]",
   outline:
-    "border-ink/20 bg-transparent text-ink [--sweep-fill:var(--color-ink)] [--sweep-ink:var(--color-canvas)]",
+    "border-ink/15 bg-white text-ink hover:border-ink/30 hover:bg-lifted [--chip-bg:var(--color-ink)] [--chip-ink:var(--color-canvas)]",
   lifted:
-    "border-lifted bg-lifted text-ink [--sweep-fill:var(--color-ink)] [--sweep-ink:var(--color-canvas)]",
+    "border-line bg-lifted text-ink hover:bg-white [--chip-bg:var(--color-ink)] [--chip-ink:var(--color-canvas)]",
 } as const;
 
 /**
@@ -83,7 +80,7 @@ export function Button({
   children: ReactNode;
   tone?: keyof typeof buttonTones;
   className?: string;
-  /** Show the small arrow that steps forward on hover. */
+  /** Show the disc with the arrow in it. */
   arrow?: boolean;
 }) {
   return (
@@ -91,12 +88,15 @@ export function Button({
       href={href}
       className={`${buttonBase} ${buttonTones[tone]} ${className}`}
     >
-      {children}
-      {arrow ? <Arrow className="arrow-link-glyph" /> : null}
-      <SweepFace>
-        {children}
-        {arrow ? <Arrow /> : null}
-      </SweepFace>
+      <span className="whitespace-nowrap">{children}</span>
+      {arrow ? (
+        <span
+          aria-hidden="true"
+          className="flex size-6 shrink-0 items-center justify-center rounded-full bg-[var(--chip-bg)] text-[var(--chip-ink)] transition-transform duration-200 ease-out-soft group-hover/btn:translate-x-0.5"
+        >
+          <Arrow />
+        </span>
+      ) : null}
     </Link>
   );
 }
@@ -104,8 +104,8 @@ export function Button({
 function Arrow({ className = "" }: { className?: string }) {
   return (
     <svg
-      width="16"
-      height="16"
+      width="14"
+      height="14"
       viewBox="0 0 16 16"
       fill="none"
       aria-hidden="true"
@@ -138,7 +138,7 @@ export function SatelliteCta({
     <Link
       href={href}
       aria-label={label}
-      className={`inline-flex size-14 items-center justify-center rounded-full bg-ink text-canvas shadow-[var(--shadow-float)] transition-[background-color,color,transform] duration-200 ease-out-soft hover:bg-accent hover:text-ink group-hover:scale-105 ${className}`}
+      className={`inline-flex size-14 items-center justify-center rounded-full bg-ink text-canvas shadow-[var(--shadow-float)] transition-[background-color,color,transform] duration-200 ease-out-soft hover:bg-accent hover:text-white group-hover:scale-105 ${className}`}
     >
       <span className="arrow-swap w-5">
         {/* The pair travels as one element, so the two arrows cannot
@@ -178,8 +178,12 @@ export function SectionHead({
   const content = (
     <>
       {ghost ? <GhostHeadline>{ghost}</GhostHeadline> : null}
-      <h2 className="text-h2">{title}</h2>
-      {lead ? <p className="measure text-lead text-slate">{lead}</p> : null}
+      <h2 className="text-[clamp(1.75rem,1.25rem+1.7vw,2.35rem)] leading-[1.12] font-medium tracking-[-0.028em]">
+        {title}
+      </h2>
+      {lead ? (
+        <p className="measure text-[1rem] leading-[1.65] text-slate">{lead}</p>
+      ) : null}
       {action ? <div className="pt-2">{action}</div> : null}
     </>
   );
@@ -194,9 +198,10 @@ export function SectionHead({
 }
 
 /**
- * The category label above a section title. It used to be an oversized
- * watermark; the reference language uses a quiet pill instead, which
- * leaves the headline carrying the only large type on the row.
+ * The label above a section title: a hairline pill on white. It used to
+ * be an oversized watermark, then a pill with a dot; the dot is gone
+ * because the pill is already the marker, and a dot beside a word reads
+ * as a status that is not there.
  */
 export function GhostHeadline({
   children,
@@ -207,12 +212,8 @@ export function GhostHeadline({
 }) {
   return (
     <span
-      className={`inline-flex w-fit items-center gap-2 rounded-pill bg-lifted px-3 py-1.5 text-[0.6875rem] font-bold uppercase tracking-[0.12em] text-ink-soft ${className}`}
+      className={`inline-flex w-fit items-center gap-2 rounded-pill border border-line bg-white px-4 py-1.5 text-[0.8125rem] font-medium text-ink-soft ${className}`}
     >
-      <span
-        aria-hidden="true"
-        className="size-1.5 rounded-full bg-accent-deep"
-      />
       {children}
     </span>
   );
@@ -228,7 +229,7 @@ export function Pill({
   const tones = {
     lifted: "bg-lifted text-ink",
     ink: "bg-ink text-canvas",
-    accent: "bg-accent text-ink",
+    accent: "bg-accent text-white",
     outline: "border border-ink/15 text-ink",
   };
   return (

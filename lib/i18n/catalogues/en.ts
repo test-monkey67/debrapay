@@ -200,7 +200,7 @@ export const en = {
   "auth.signIn": "Sign in",
   "auth.differentAccount": "Use a different account",
   "auth.signedOut": "You have signed out. See you soon.",
-  "auth.welcomeBack": "Welcome back. We will text you a code once your password checks out.",
+  "auth.welcomeBack": "Welcome back. Enter your password to pick up where you left off.",
   "auth.email": "Email address",
   "auth.password": "Password",
   "auth.showPassword": "Show password",

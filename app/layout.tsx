@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Manrope } from "next/font/google";
+import { Instrument_Serif, Manrope } from "next/font/google";
 import { LocaleWidget } from "@/components/locale-widget";
 import { SkipLink } from "@/components/skip-link";
 import "./globals.css";
@@ -9,6 +9,16 @@ const manrope = Manrope({
   // The variable face carries every weight the site uses, from the body
   // at 500 to the display headings at 800.
   variable: "--font-manrope",
+  display: "swap",
+});
+
+/* One italic serif, used for a word or two inside a headline. Its
+   contrast with Manrope is the whole point, so nothing else uses it. */
+const instrument = Instrument_Serif({
+  subsets: ["latin"],
+  weight: "400",
+  style: "italic",
+  variable: "--font-instrument",
   display: "swap",
 });
 
@@ -64,7 +74,7 @@ export default function RootLayout({
        change on its own. */
     <html
       lang="en"
-      className={manrope.variable}
+      className={`${manrope.variable} ${instrument.variable}`}
       data-scroll-behavior="smooth"
     >
       <body className="min-h-dvh antialiased">

@@ -279,7 +279,7 @@ function Hero({ account, onMove }: { account: Account; onMove: () => void }) {
         <path
           d="M-20 250C160 70 420 20 610 70c90 24 150 70 210 150"
           pathLength="1"
-          stroke="#C9F24D"
+          stroke="var(--color-accent-lit)"
           strokeWidth="1.25"
           strokeLinecap="round"
         />
@@ -362,7 +362,7 @@ function Satellite({
     <>
       <span
         aria-hidden="true"
-        className="flex size-14 items-center justify-center rounded-full bg-lifted text-ink transition-[background-color,transform] duration-200 ease-out-soft group-hover:bg-accent group-active:scale-95"
+        className="flex size-14 items-center justify-center rounded-full bg-lifted text-ink transition-[background-color,color,transform] duration-200 ease-out-soft group-hover:bg-accent group-hover:text-canvas group-active:scale-95"
       >
         {icon}
       </span>

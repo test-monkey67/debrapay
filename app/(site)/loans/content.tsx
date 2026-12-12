@@ -60,6 +60,7 @@ export function PageContent() {
         ]}
         primary={{ href: "/loans", label: t("site.loans.checkRate") }}
         tone="bg-butter"
+        photo="/images/photos/handshake.jpg"
         aside={
           <Image
             src={images.readingByWindow.src}

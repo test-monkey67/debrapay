@@ -173,7 +173,7 @@ export function ApplicationPanel() {
           </div>
         ))}
       </div>
-      <div className="mt-6 rounded-pill bg-accent px-5 py-2.5 text-center font-medium text-ink">
+      <div className="mt-6 rounded-pill bg-accent px-5 py-2.5 text-center font-medium text-white">
         {t("ui.continue")}
       </div>
     </div>

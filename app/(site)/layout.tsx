@@ -7,7 +7,7 @@ export default function SiteLayout({
   return (
     <>
       <SiteHeader />
-      <main id="main" className="home-ref">
+      <main id="main" className="home-ref page-in">
         {children}
       </main>
       <SiteFooter />

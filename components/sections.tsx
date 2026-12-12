@@ -15,11 +15,27 @@ import {
   SweepFace,
 } from "./ui";
 
+/**
+ * A title with its last word in the serif. The home page does this with a
+ * hand-picked phrase; every page can carry the same note if the rule is a
+ * position rather than a list of words.
+ */
+function SerifTitle({ text }: { text: string }) {
+  const words = text.trim().split(/\s+/);
+  const last = words.pop() ?? "";
+  return (
+    <>
+      {words.length ? `${words.join(" ")} ` : null}
+      <span className="serif">{last}</span>
+    </>
+  );
+}
+
 function Check() {
   return (
     <span
       aria-hidden="true"
-      className="mt-0.5 flex size-5 shrink-0 items-center justify-center rounded-full bg-accent text-ink"
+      className="mt-0.5 flex size-5 shrink-0 items-center justify-center rounded-full bg-accent text-white"
     >
       <svg width="11" height="11" viewBox="0 0 12 12" fill="none">
         <path
@@ -293,7 +309,7 @@ export function FeatureCluster({
   }[];
 }) {
   const ground = {
-    accent: "bg-accent text-ink",
+    accent: "bg-accent text-white",
     ink: "bg-ink text-canvas",
   };
   const chip = {
@@ -375,7 +391,7 @@ export function Testimonial({
       <figure className="max-w-3xl px-8 py-20 sm:px-16 sm:py-28">
         <span
           aria-hidden="true"
-          className="mb-6 block font-serif text-6xl leading-none text-accent"
+          className="serif mb-6 block text-6xl leading-none text-accent"
         >
           “
         </span>
@@ -403,7 +419,7 @@ export function CtaBanner({
   video?: { src: string; srcMobile?: string; poster: string };
 }) {
   return (
-    <section className="relative isolate overflow-hidden bg-ink text-canvas">
+    <section className="relative isolate overflow-hidden bg-night text-canvas">
       {video ? (
         <BackgroundVideo
           src={video.src}
@@ -412,10 +428,19 @@ export function CtaBanner({
           overlayClassName="bg-[linear-gradient(100deg,rgba(11,11,15,0.95)_10%,rgba(11,11,15,0.78)_55%,rgba(11,11,15,0.45)_100%)]"
         />
       ) : (
-        <span
-          aria-hidden="true"
-          className="pointer-events-none absolute -top-32 right-0 -z-10 size-[30rem] rounded-full bg-accent/20 blur-3xl"
-        />
+        <>
+          <img
+            src="/images/photos/towers.jpg"
+            alt=""
+            loading="lazy"
+            decoding="async"
+            className="absolute inset-0 -z-20 h-full w-full object-cover"
+          />
+          <span
+            aria-hidden="true"
+            className="absolute inset-0 -z-10 bg-[linear-gradient(100deg,rgba(11,11,15,0.95)_10%,rgba(11,11,15,0.8)_55%,rgba(11,11,15,0.55)_100%)]"
+          />
+        </>
       )}
       <Container className="flex flex-col items-start gap-6 py-20 sm:py-28">
         <h2 className="max-w-[20ch] text-h2">{title}</h2>
@@ -446,6 +471,7 @@ export function ProductHero({
   primary,
   aside,
   tone = "bg-mint",
+  photo = "/images/photos/office-interior.jpg",
 }: {
   title: string;
   lead: string;
@@ -454,17 +480,35 @@ export function ProductHero({
   aside: ReactNode;
   /** Ground tint, so each product page opens in its own colour. */
   tone?: string;
+  /** The photograph behind the hero. Each product page brings its own. */
+  photo?: string;
 }) {
   const t = useT();
   return (
     <section className={`relative isolate overflow-hidden ${tone}`}>
-      <Container className="grid items-center gap-12 py-14 sm:py-20 md:grid-cols-[1.05fr_0.95fr]">
+      {/* The same ground the home page opens on: a photograph held far
+          back under a white veil, so every product page belongs to the
+          same site as the front door. */}
+      <div aria-hidden="true" className="pointer-events-none absolute inset-0 -z-10">
+        <img
+          src={photo}
+          alt=""
+          fetchPriority="high"
+          className="h-full w-full scale-105 object-cover object-[50%_42%]"
+        />
+        <span className="absolute inset-0 bg-[linear-gradient(to_bottom,rgba(255,255,255,0.84)_0%,rgba(255,255,255,0.9)_55%,rgba(255,255,255,0.98)_100%)]" />
+      </div>
+
+      {/* The header floats over the page, so the hero starts below it. */}
+      <Container className="grid items-center gap-12 pt-32 pb-14 sm:pt-36 sm:pb-20 md:grid-cols-[1.05fr_0.95fr]">
         {/* Above the fold, so this is staged on load. */}
         <div>
-          <h1 className="enter-uncover text-display">{title}</h1>
+          <h1 className="enter-uncover text-[clamp(2.3rem,1.45rem+3.2vw,3.5rem)] leading-[1.04] font-medium tracking-[-0.035em]">
+            <SerifTitle text={title} />
+          </h1>
           <p
             style={{ "--enter-delay": "90ms" } as CSSProperties}
-            className="enter mt-6 max-w-[46ch] text-lead text-ink-soft"
+            className="enter mt-6 max-w-[46ch] text-[1.02rem] leading-[1.6] text-ink-soft"
           >
             {lead}
           </p>
@@ -547,28 +591,44 @@ export function PageIntro({
   lead,
   tone = "bg-sky",
   ghost,
+  photo = "/images/photos/team-work.jpg",
 }: {
   title: string;
   lead: string;
   tone?: string;
   ghost?: string;
+  /** The photograph behind the intro. Each page brings its own. */
+  photo?: string;
 }) {
   return (
-    <Section className="pt-6 sm:pt-10">
+    /* The header floats over the page, so the intro starts below it. */
+    <Section className="pt-24 sm:pt-28">
       <Container>
         <div
-          className={`enter relative isolate overflow-hidden rounded-card px-6 py-16 sm:px-12 sm:py-24 ${tone}`}
+          className={`enter relative isolate overflow-hidden rounded-[26px] px-6 py-16 sm:px-12 sm:py-24 ${tone}`}
         >
+          <img
+            src={photo}
+            alt=""
+            className="absolute inset-0 -z-20 h-full w-full object-cover"
+          />
           <span
             aria-hidden="true"
-            className="pointer-events-none absolute -top-24 right-0 -z-10 size-[26rem] rounded-full bg-white/55 blur-3xl"
+            className="absolute inset-0 -z-10 bg-[linear-gradient(105deg,rgba(255,255,255,0.94)_0%,rgba(255,255,255,0.86)_50%,rgba(255,255,255,0.6)_100%)]"
           />
-          <SectionHead
-            ghost={ghost}
-            title={title}
-            lead={lead}
-            animate={false}
-          />
+          <div className="flex max-w-3xl flex-col gap-4">
+            {ghost ? (
+              <span className="w-fit rounded-pill border border-line bg-white px-4 py-1.5 text-[0.8125rem] font-medium text-ink-soft">
+                {ghost}
+              </span>
+            ) : null}
+            <h1 className="text-[clamp(2rem,1.35rem+2.6vw,3rem)] leading-[1.05] font-medium tracking-[-0.032em]">
+              <SerifTitle text={title} />
+            </h1>
+            <p className="max-w-[52ch] text-[1rem] leading-[1.65] text-ink-soft">
+              {lead}
+            </p>
+          </div>
         </div>
       </Container>
     </Section>

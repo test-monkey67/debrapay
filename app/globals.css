@@ -8,31 +8,34 @@
      bright, so solid accent surfaces always take ink text (see Button);
      accent-deep is the variant for accent-as-text on light grounds.
   */
-  --color-accent: #c9f24d;
-  --color-accent-deep: #486600;
-  --color-accent-lit: #e2ff8f;
+  --color-accent: #0c74fb;
+  --color-accent-deep: #0a5ac4;
+  --color-accent-lit: #71affc;
 
   /* ---- Surfaces -------------------------------------------------------
      Pure white ground, soft grey cards, and the near-black that carries
      every inverted surface. The rhythm is canvas → lifted → ink.
   */
   --color-canvas: #ffffff;
-  --color-lifted: #f4f4f5;
-  --color-ink: #0b0b0f;
-  --color-ink-soft: #3f3f46;
-  --color-slate: #6e6e78;
-  --color-dust: #e4e4e8;
-  --color-line: #e8e8ec;
+  --color-lifted: #eeeeef;
+  --color-ink: #292d31;
+  /* The footer and the dark bands: a near-black, one step below ink, so a
+     dark surface reads as its own material rather than dark grey text. */
+  --color-night: #0a0a0a;
+  --color-ink-soft: #44484e;
+  --color-slate: #646464;
+  --color-dust: #e2e2e4;
+  --color-line: #e6e6e8;
   /* Grey-on-grey, for ghost watermark headlines */
-  --color-whisper: #f1f1f3;
+  --color-whisper: #f3f4f5;
 
   /* Section tints: soft pastel product grounds, the way a deck of cards
      is dealt out across the page. Each clears ink text comfortably. */
-  --color-blush: #ffe8f0;
-  --color-butter: #fff3cf;
-  --color-sky: #e7eeff;
-  --color-mint: #e3f6e8;
-  --color-lilac: #eee9ff;
+  --color-blush: #eaf2fe;
+  --color-butter: #f1f5fb;
+  --color-sky: #e4eefd;
+  --color-mint: #e8f1fb;
+  --color-lilac: #eceef2;
 
   /* ---- Money states ----------------------------------------------------
      Online banking needs words the marketing site never did: money in,
@@ -44,13 +47,15 @@
   --color-alert: #c02626;
   --color-caution: #8a5300;
   /* Inline link blue, reserved for running text only */
-  --color-link: #2b4bff;
+  --color-link: #0c74fb;
   /* Mastercard's consent orange. Reserved for the moment a customer
      agrees to something with legal weight: key facts, a Direct Debit
      Guarantee. Never a call to action. */
   --color-signal: #cf4500;
 
   --font-sans: var(--font-manrope), ui-sans-serif, system-ui, sans-serif;
+  /* The italic serif that carries one or two words of every headline */
+  --font-serif: var(--font-instrument), Georgia, "Times New Roman", serif;
 
   /* ---- Type -----------------------------------------------------------
      Tracking is size-specific, never one value for everything: large text
@@ -70,12 +75,12 @@
      between the steps collapsed and a card heading ended up nearly the
      size of the section title above it.
   */
-  --text-display: clamp(2.5rem, 1.15rem + 5.4vw, 4.75rem);
-  --text-display--line-height: 0.98;
-  --text-display--letter-spacing: -0.045em;
-  --text-h2: clamp(1.75rem, 1.15rem + 2.35vw, 3rem);
-  --text-h2--line-height: 1.05;
-  --text-h2--letter-spacing: -0.035em;
+  --text-display: clamp(3rem, 1.4rem + 5.4vw, 5.47rem);
+  --text-display--line-height: 1;
+  --text-display--letter-spacing: -0.024em;
+  --text-h2: clamp(2.25rem, 1.2rem + 3vw, 3.24rem);
+  --text-h2--line-height: 1;
+  --text-h2--letter-spacing: -0.012em;
   --text-h3: clamp(1.2rem, 1.05rem + 0.62vw, 1.5rem);
   --text-h3--line-height: 1.22;
   --text-h3--letter-spacing: -0.022em;
@@ -98,7 +103,7 @@
   */
   --radius-chip: 8px;
   --radius-btn: 14px;
-  --radius-card: 28px;
+  --radius-card: 24px;
   --radius-pill: 999px;
 
   /* Separation on the page is a hairline or a fill, never a glow. The two
@@ -204,7 +209,11 @@
   h2,
   h3,
   h4 {
-    font-weight: 700;
+    /* Medium, not bold: the reference type is a quiet grotesque and the
+       size carries the hierarchy. Weight 700 turned every headline into
+       a shout once the palette went lighter. */
+    font-weight: 500;
+    letter-spacing: -0.02em;
     text-wrap: balance;
   }
 
@@ -1857,6 +1866,296 @@
 }
 
 .home-ref h1,
-.home-ref h2 {
+.home-ref h2,
+.home-ref h3,
+.home-ref .font-aeonik {
   font-family: "Aeonik Pro", "Inter", sans-serif;
+}
+
+/* The site bar sits over the hero image on the home page and turns into
+   the usual solid bar once the page scrolls. */
+.site-bar[data-overlay="true"] {
+  color: #fff;
+}
+.site-bar[data-overlay="true"] .site-bar-ground {
+  background: transparent;
+  backdrop-filter: none;
+}
+.site-bar[data-overlay="true"] .site-bar-link {
+  color: #fff;
+}
+.site-bar[data-overlay="true"] .site-bar-link:hover,
+.site-bar[data-overlay="true"] .site-bar-menu:hover {
+  background: rgb(255 255 255 / 0.14);
+}
+.site-bar[data-overlay="true"] .site-bar-cta {
+  background: #fff;
+  color: #1f1f1f;
+}
+.site-bar[data-overlay="true"] .site-bar-cta:hover {
+  background: rgb(255 255 255 / 0.88);
+}
+/* =====================================================================
+   Debrapay palette and type accents
+   =====================================================================
+   The marketing surface uses Manrope for everything and one italic
+   serif for the emphasis inside a headline. The reference page swapped
+   in a second grotesque for the home page; that is gone, because two
+   near-identical sans faces read as an accident rather than a voice.
+*/
+.home-ref,
+.home-ref h1,
+.home-ref h2,
+.home-ref h3,
+.home-ref .font-aeonik {
+  font-family: var(--font-sans);
+}
+
+.serif {
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-weight: 400;
+  letter-spacing: 0;
+}
+
+/* A framed product shot that dissolves into the page beneath it */
+.frame-fade {
+  mask-image: linear-gradient(to bottom, black 64%, transparent 100%);
+}
+
+/* ---- Photographs -----------------------------------------------------
+   Every editorial photo on the marketing pages gets the same treatment:
+   flattened, then multiplied with a blue-to-ink ground, so a stock shot
+   sits inside the palette instead of fighting it. `--ph-tint` softens the
+   wash where a face has to stay readable, as it does in the menu.
+
+   The colour returns, a little, while its card is hovered: enough to say
+   the picture is alive, not enough to break the blue.
+*/
+.ph {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  /* The frame before the photograph arrives: the page's own grey, so a
+     loading card is quiet rather than a block of colour. */
+  background: var(--color-lifted);
+}
+
+.ph img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transform: scale(1.01);
+  transition: transform 700ms var(--ease-out-soft);
+}
+
+.group:hover .ph img {
+  transform: scale(1.04);
+}
+
+/* ---- Logo marquee -----------------------------------------------------
+   Two copies of the list side by side, travelling half the track's width:
+   the second copy lands exactly where the first began, so the loop has no
+   seam and no reset. It stops for a pointer or the keyboard, because a
+   mark is something to recognise, not something to chase.
+*/
+.marquee-row {
+  overflow: hidden;
+  mask-image: linear-gradient(
+    to right,
+    transparent 0,
+    black 8%,
+    black 92%,
+    transparent 100%
+  );
+}
+
+.marquee-row-track {
+  display: flex;
+  width: max-content;
+  animation: marquee-drift 52s linear infinite;
+  will-change: transform;
+}
+
+.marquee-row:hover .marquee-row-track,
+.marquee-row:focus-within .marquee-row-track {
+  animation-play-state: paused;
+}
+
+@keyframes marquee-drift {
+  from {
+    transform: translate3d(0, 0, 0);
+  }
+  to {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .marquee-row-track {
+    animation: none;
+  }
+}
+
+/* ---- Hover lift -------------------------------------------------------
+   One rule for every card that should answer the pointer: three pixels of
+   travel and a soft shadow, slow enough to read as weight rather than a
+   jump.
+*/
+.lift-soft {
+  transition:
+    transform 420ms var(--ease-out-soft),
+    box-shadow 420ms var(--ease-out-soft),
+    border-color 420ms var(--ease-out-soft);
+}
+
+.lift-soft:hover {
+  transform: translateY(-3px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lift-soft,
+  .lift-soft:hover {
+    transform: none;
+    transition: none;
+  }
+}
+
+/* ---- Page arrive ------------------------------------------------------
+   Every page starts a touch low and settles, so a route change reads as a
+   new document rather than a redraw.
+*/
+@keyframes page-in {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.page-in {
+  animation: page-in 620ms var(--ease-out-soft) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .page-in {
+    animation: none;
+  }
+}
+
+/* ---- Testimonial wall ------------------------------------------------
+   Three columns of cards scrolling at different speeds and directions.
+   The content is rendered twice inside each column, so a column is
+   exactly twice the height of one pass and half a travel loops it
+   without a seam. Paused on hover, because a quote is a thing people
+   stop to read.
+*/
+/* ---- Word reveal -----------------------------------------------------
+   A headline is written one word at a time. On load the words rise and
+   settle; on scroll the same spans are lit from grey to ink as the block
+   travels up the viewport, with no movement of the text itself.
+
+   The lit colour is `inherit`, so a word can sit inside any headline and
+   pick up whatever ground the section is using.
+*/
+@keyframes word-in {
+  from {
+    opacity: 0;
+    transform: translateY(0.3em);
+    filter: blur(3px);
+  }
+}
+
+.word {
+  display: inline-block;
+  color: color-mix(in oklab, var(--color-ink) 17%, white);
+  transition: color 560ms var(--ease-out-soft);
+}
+
+.word[data-lit="true"] {
+  color: inherit;
+}
+
+.word[data-mode="load"] {
+  color: inherit;
+  animation: word-in 680ms var(--ease-out-soft) both;
+  animation-delay: var(--d, 0ms);
+}
+
+/* ---- Product frame --------------------------------------------------
+   The framed shot under the hero rises into place out of the page's own
+   ground, rather than fading: it is the destination, so it should arrive.
+*/
+@keyframes frame-rise {
+  from {
+    opacity: 0;
+    transform: translateY(40px) scale(0.985);
+  }
+}
+
+.frame-rise {
+  animation: frame-rise 900ms var(--ease-drawer) both;
+  animation-delay: var(--d, 0ms);
+}
+
+@keyframes marquee-up {
+  from {
+    transform: translateY(0);
+  }
+  to {
+    transform: translateY(-50%);
+  }
+}
+
+@keyframes marquee-down {
+  from {
+    transform: translateY(-50%);
+  }
+  to {
+    transform: translateY(0);
+  }
+}
+
+.marquee-col {
+  animation: marquee-up 52s linear infinite;
+}
+
+.marquee-col[data-dir="down"] {
+  animation-name: marquee-down;
+}
+
+.marquee-wall {
+  mask-image: linear-gradient(
+    to bottom,
+    transparent,
+    black 9%,
+    black 91%,
+    transparent
+  );
+}
+
+.marquee-wall:hover .marquee-col {
+  animation-play-state: paused;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .marquee-col {
+    animation: none;
+  }
+
+  .word {
+    color: inherit !important;
+    animation: none !important;
+    filter: none !important;
+  }
+}
+
+.site-bar[data-overlay="true"] .site-bar-menu {
+  border-color: rgb(255 255 255 / 0.35);
+  color: #fff;
 }

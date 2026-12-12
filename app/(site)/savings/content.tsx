@@ -83,6 +83,7 @@ export function PageContent() {
         ]}
         primary={{ href: "/savings", label: t("site.savings.heroCta") }}
         tone="bg-mint"
+        photo="/images/photos/team-table.jpg"
         aside={
           <Image
             src={images.officeLounge.src}

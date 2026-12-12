@@ -1,105 +1,102 @@
 "use client";
 
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import type { ReactNode } from "react";
 import { useT } from "@/lib/i18n";
 import { AuthProviders } from "./app/auth-bits";
-import { CardMock } from "./card-mock";
+import { Wordmark } from "./wordmark";
 
 /**
- * The frame around signing in and opening an account: the form on the
- * canvas, and on a wide screen an ink panel beside it carrying the card
- * and the orbit, so the step from the marketing site into the bank feels
- * like going further into the same place rather than to another one.
+ * The frame around signing in and opening an account: the form on white,
+ * and on a wide screen a photograph beside it, so the step from the
+ * marketing site into the bank feels like going further into the same
+ * place rather than to another one.
  *
- * The language lives here rather than only in the footer, because this is
- * the one screen where getting it wrong is a dead end: someone who
- * cannot read the sign-in page cannot reach the footer to change it.
- *
- * Split out of the route's `layout.tsx` so that file can stay a server
- * component and keep its `metadata` export.
+ * The language switch lives in the root layout, where it is on every
+ * page, including this one.
  */
+/* Each door into the bank opens on its own photograph and its own line,
+   so signing in, opening an account, resetting a password and confirming
+   an email do not all look like the same room. */
+const panels = [
+  {
+    href: "/open-account",
+    photo: "/images/photos/auth-open.jpg",
+    head: "An account",
+    serif: "open in ten minutes.",
+  },
+  {
+    href: "/forgot-password",
+    photo: "/images/photos/auth-forgot.jpg",
+    head: "A quiet",
+    serif: "way back in.",
+  },
+  {
+    href: "/verify-email",
+    photo: "/images/photos/auth-verify.jpg",
+    head: "One code, then",
+    serif: "you are in.",
+  },
+  {
+    href: "/login",
+    photo: "/images/photos/auth-login.jpg",
+    head: "Your money,",
+    serif: "still where you left it.",
+  },
+];
+
 export function AuthFrame({ children }: Readonly<{ children: ReactNode }>) {
   const t = useT();
+  const path = usePathname() ?? "";
+  const panel =
+    panels.find((entry) => path.startsWith(entry.href)) ?? panels[panels.length - 1];
 
   return (
-    <div className="grid min-h-dvh lg:grid-cols-[minmax(0,1fr)_minmax(0,0.9fr)]">
+    <div className="grid min-h-dvh lg:grid-cols-[minmax(0,1fr)_minmax(0,0.92fr)]">
       <div className="flex flex-col px-6 py-6 sm:px-12 sm:py-8">
         <header className="flex items-center justify-between gap-4">
+          <Wordmark />
           <Link
-            href="/"
-            className="inline-flex items-center gap-1.5 text-[1.3rem] font-extrabold tracking-[-0.05em] transition-colors duration-200 hover:text-ink-soft"
+            href="/help"
+            className="text-sm font-medium text-slate transition-colors hover:text-ink"
           >
-            debrapay
-            <span className="size-2 rounded-full bg-accent-deep" />
+            {t("site.needHelp")}
           </Link>
-          <div className="flex items-center gap-4">
-            <Link
-              href="/help"
-              className="underline-grow text-sm font-medium text-slate transition-colors hover:text-ink"
-            >
-              {t("site.needHelp")}
-            </Link>
-          </div>
         </header>
+
         <main
           id="main"
-          className="mx-auto flex w-full max-w-md flex-1 flex-col justify-center py-12"
+          className="mx-auto flex w-full max-w-[26rem] flex-1 flex-col justify-center py-12"
         >
           <AuthProviders>{children}</AuthProviders>
         </main>
-        <p className="text-sm text-slate">{t("auth.securityNote")}</p>
+
+        <p className="text-[12px] leading-relaxed text-slate">
+          {t("auth.securityNote")}
+        </p>
       </div>
 
-      {/* The panel holds still while the form beside it scrolls. Opening an
-          account is a long form, and the card and the deposit guarantee are
-          what someone looks back at while filling it in — but only up to a
-          point: the panel is pinned to this wrapper rather than to the page,
-          so it lets go at the end of the form instead of floating over the
-          footer below it.
-
-          The wrapper is also what keeps the 16px gutter the panel used to
-          get from a margin. A sticky box with margins on the axis it sticks
-          is a box whose resting offset depends on how the browser treats
-          them, and a wrapper's padding has no such question. */}
+      {/* The panel holds still while the form beside it scrolls: opening an
+          account is a long form, and the promise is what someone looks back
+          at while filling it in. */}
       <div className="hidden p-4 lg:block">
-        <aside
-          aria-hidden="true"
-          className="sticky top-4 isolate flex h-[calc(100dvh-2rem)] flex-col justify-between overflow-hidden rounded-card bg-ink p-14 text-canvas"
-        >
+        <aside className="sticky top-4 isolate flex h-[calc(100dvh-2rem)] flex-col justify-end overflow-hidden rounded-[26px] bg-ink p-10 text-white">
+          <img
+            src={panel.photo}
+            alt=""
+            className="absolute inset-0 -z-20 h-full w-full object-cover"
+          />
           <span
             aria-hidden="true"
-            className="pointer-events-none absolute -top-24 -right-20 -z-10 size-80 rounded-full bg-accent/20 blur-3xl"
+            className="absolute inset-0 -z-10 bg-linear-to-t from-ink via-ink/70 to-ink/10"
           />
-          <svg
-            viewBox="0 0 600 800"
-            fill="none"
-            preserveAspectRatio="none"
-            className="absolute inset-0 -z-10 h-full w-full opacity-60"
-          >
-            <path
-              d="M-40 620C120 420 300 380 420 430c90 38 150 110 220 240"
-              stroke="#C9F24D"
-              strokeWidth="1.25"
-              strokeLinecap="round"
-            />
-            <path
-              d="M-60 200C160 120 420 150 660 60"
-              stroke="#C9F24D"
-              strokeOpacity="0.4"
-              strokeWidth="1"
-              strokeLinecap="round"
-            />
-          </svg>
-          <div className="enter mx-auto w-full max-w-sm -rotate-6 [--enter-delay:120ms]">
-            <CardMock />
-          </div>
-          <div>
-            <p className="max-w-[18ch] text-h2">{t("auth.promise")}</p>
-            <p className="mt-4 max-w-sm text-canvas/60">
-              {t("site.depositGuarantee")}
-            </p>
-          </div>
+          <p className="max-w-[17ch] text-[clamp(1.9rem,1.3rem+1.6vw,2.6rem)] leading-[1.05] font-medium tracking-[-0.03em]">
+            {panel.head} <span className="serif">{panel.serif}</span>
+          </p>
+          <p className="mt-4 max-w-[34ch] text-[13px] leading-relaxed text-white/65">
+            {t("site.depositGuarantee")}
+          </p>
         </aside>
       </div>
     </div>

@@ -66,6 +66,7 @@ export function PageContent() {
         ]}
         primary={{ href: "/investments", label: t("site.invest.seeFunds") }}
         tone="bg-lilac"
+        photo="/images/photos/whiteboard.jpg"
         aside={
           <Image
             src={images.readingBook.src}

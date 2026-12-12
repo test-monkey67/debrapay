@@ -1,3 +1,4 @@
+import { demoDocument, isDemo } from "./demo";
 import type { ApiErrorBody } from "./types";
 import { currentLocale } from "@/lib/i18n/store";
 import { msg } from "@/lib/i18n/translate";
@@ -204,6 +205,23 @@ async function send(
   options: Options,
   retried = false,
 ): Promise<unknown> {
+  // A build with no service address runs on the demo documents, so someone
+  // can reach the dashboard with any email and password. A write there is
+  // refused in words rather than silently dropped.
+  if (isDemo()) {
+    try {
+      return demoDocument(method, path, options.body);
+    } catch (error) {
+      throw new ApiError(
+        400,
+        "demo",
+        error instanceof Error
+          ? error.message
+          : "This is the demo build, so it cannot save changes.",
+      );
+    }
+  }
+
   if (!isConfigured) {
     throw new ApiError(
       0,

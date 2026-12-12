@@ -97,6 +97,7 @@ export function PageContent() {
           label: t("site.business.hero.cta"),
         }}
         tone="bg-mint"
+        photo="/images/photos/team-work.jpg"
         aside={
           <Image
             src={images.workshopWall.src}

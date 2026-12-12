@@ -6,7 +6,13 @@ import { Suspense, useId, useState } from "react";
 import { Eye, EyeOff } from "lucide-react";
 import { AuthHeading, FormError } from "@/components/app/auth-bits";
 import { Action, Field, TextInput } from "@/components/app/ui";
-import { api, errorMessage, setAccessToken } from "@/lib/bank/client";
+import {
+  api,
+  errorMessage,
+  isConfigured,
+  setAccessToken,
+} from "@/lib/bank/client";
+import { enableDemo } from "@/lib/bank/demo";
 import type { LoginDocument } from "@/lib/bank/trust";
 import { useT } from "@/lib/i18n";
 
@@ -48,6 +54,16 @@ function Login() {
     }
     setBusy(true);
     setError(undefined);
+
+    // No service is configured in this build, so any address and password
+    // open the demo account. Nothing is sent anywhere.
+    if (!isConfigured) {
+      enableDemo();
+      setAccessToken("demo");
+      router.replace(next);
+      return;
+    }
+
     try {
       const res = await api.post<LoginDocument>(
         "/v1/auth/login",
@@ -79,6 +95,13 @@ function Login() {
             : t("auth.welcomeBack")
         }
       />
+
+      {!isConfigured ? (
+        <p className="rounded-[14px] border border-line bg-lifted px-4 py-3 text-[13px] leading-relaxed text-ink-soft">
+          <strong className="font-medium text-ink">Demo build.</strong> Enter
+          any email address and any password to look around the dashboard.
+        </p>
+      ) : null}
 
       <form onSubmit={signIn} noValidate className="flex flex-col gap-5">
         <Field label={t("auth.email")} htmlFor={emailId}>

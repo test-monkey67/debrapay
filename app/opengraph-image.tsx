@@ -20,7 +20,7 @@ export const alt = "Debrapay, private bank";
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 
-const CORAL = "#c9f24d";
+const CORAL = "#0c74fb";
 const INK = "#0b0b0f";
 const CANVAS = "#ffffff";
 

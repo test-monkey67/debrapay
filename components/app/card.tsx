@@ -76,7 +76,7 @@ export function CardFace({
         className="absolute inset-0"
         style={{
           backgroundImage:
-            "radial-gradient(90% 120% at 88% -6%, rgb(201 242 77 / 0.45) 0%, rgb(201 242 77 / 0.06) 42%, rgb(201 242 77 / 0) 72%), linear-gradient(196deg, rgb(255 255 255 / 0) 56%, rgb(255 255 255 / 0.06) 66%, rgb(255 255 255 / 0) 76%)",
+            "linear-gradient(196deg, rgb(255 255 255 / 0) 56%, rgb(255 255 255 / 0.06) 66%, rgb(255 255 255 / 0) 76%)",
         }}
       />
 

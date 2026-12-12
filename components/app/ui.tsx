@@ -40,7 +40,7 @@ const sizes = {
 const tones = {
   ink: "border-ink bg-ink text-canvas [--sweep-fill:var(--color-accent)] [--sweep-ink:var(--color-ink)]",
   accent:
-    "border-accent bg-accent text-ink [--sweep-fill:var(--color-accent-deep)] [--sweep-ink:var(--color-canvas)]",
+    "border-accent bg-accent text-canvas [--sweep-fill:var(--color-accent-deep)] [--sweep-ink:var(--color-canvas)]",
   outline:
     "border-ink bg-lifted text-ink [--sweep-fill:var(--color-ink)] [--sweep-ink:var(--color-canvas)]",
   quiet:

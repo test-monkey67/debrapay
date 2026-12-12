@@ -69,6 +69,7 @@ export function PageContent() {
         ghost={t("site.help")}
         title={t("site.help.intro.title")}
         lead={t("site.help.intro.lead")}
+        photo="/images/photos/advisor.jpg"
       />
 
       <Section className="pt-4">
