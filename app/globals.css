@@ -2159,3 +2159,134 @@
   border-color: rgb(255 255 255 / 0.35);
   color: #fff;
 }
+
+/* ---- Looping diagrams -----------------------------------------------
+   The home page's product pictures keep moving while they are on
+   screen: the spending line redraws itself, a budget bar fills, each row
+   of a standing order lights in turn, a pot ring travels and the orbit
+   circles. The hero dashboard runs its own loop and pauses under a
+   pointer or a keyboard. All of it stops for anyone who asked for less
+   motion.
+*/
+@keyframes chart-draw {
+  0% {
+    stroke-dashoffset: 1;
+  }
+  60%,
+  88% {
+    stroke-dashoffset: 0;
+  }
+  100% {
+    stroke-dashoffset: 0;
+  }
+}
+
+.chart-line {
+  stroke-dasharray: 1;
+  animation: chart-draw 6s var(--ease-out-soft) infinite;
+}
+
+@keyframes chart-dot {
+  0%,
+  55% {
+    opacity: 0;
+    transform: scale(0.4);
+  }
+  65% {
+    opacity: 1;
+    transform: scale(1.25);
+  }
+  75%,
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+.chart-dot {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: chart-dot 6s var(--ease-out-soft) infinite both;
+}
+
+@keyframes bar-loop {
+  0% {
+    width: 0;
+  }
+  55%,
+  90% {
+    width: var(--bar-to, 70%);
+  }
+  100% {
+    width: 0;
+  }
+}
+
+.loop-bar {
+  display: block;
+  height: 100%;
+  width: 0;
+  animation: bar-loop 6s var(--ease-out-soft) infinite;
+}
+
+@keyframes flow-row {
+  0%,
+  100% {
+    opacity: 0.4;
+    transform: translateX(-3px);
+  }
+  30%,
+  70% {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+.flow-row {
+  animation: flow-row 4.2s var(--ease-out-soft) infinite;
+}
+
+@keyframes orbit-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.orbit-spin {
+  animation: orbit-spin 18s linear infinite;
+}
+
+@keyframes shield-ring {
+  0% {
+    opacity: 0.45;
+    transform: scale(1);
+  }
+  70%,
+  100% {
+    opacity: 0;
+    transform: scale(1.9);
+  }
+}
+
+.shield-ring {
+  animation: shield-ring 2.8s var(--ease-out-soft) infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .chart-line,
+  .chart-dot,
+  .loop-bar,
+  .flow-row,
+  .orbit-spin,
+  .shield-ring {
+    animation: none;
+  }
+
+  .chart-line {
+    stroke-dashoffset: 0;
+  }
+
+  .loop-bar {
+    width: var(--bar-to, 70%);
+  }
+}

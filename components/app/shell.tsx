@@ -129,7 +129,11 @@ function Session({ children }: { children: ReactNode }) {
   const hidden = Boolean(prefs?.hideBalances);
 
   return (
-    <div data-hide-balances={hidden} className="min-h-dvh">
+    /* `home-ref` carries the marketing site's type: Manrope, set once on
+       the body. Online banking inherits it here so the dashboard reads in
+       the same face as the landing page. The marketing page's italic
+       serif accents (`.serif`) are not used here. */
+    <div data-hide-balances={hidden} className="home-ref min-h-dvh">
       <Rail
         name={me ? `${me.preferredName ?? me.firstName} ${me.lastName}` : null}
         email={me?.email}

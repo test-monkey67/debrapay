@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useState } from "react";
+import { DashboardPreview } from "@/components/dashboard-preview";
 import { Faq } from "@/components/faq";
 import { MarketsPanel } from "@/components/markets-panel";
 import { PartnerLogos } from "@/components/partner-logos";
@@ -200,6 +201,8 @@ function ChartVisual() {
         className="mt-3 w-full"
       >
         <path
+          className="chart-line"
+          pathLength={1}
           d="M2 60C22 54 40 42 62 44s40-14 62-18 44-6 56-14 28-6 58-6"
           stroke="var(--color-accent)"
           strokeWidth="1.75"
@@ -209,9 +212,11 @@ function ChartVisual() {
           [62, 44],
           [124, 26],
           [186, 12],
-        ].map(([cx, cy]) => (
+        ].map(([cx, cy], index) => (
           <circle
             key={cx}
+            className="chart-dot"
+            style={{ animationDelay: `${600 + index * 220}ms` }}
             cx={cx}
             cy={cy}
             r="2.6"
@@ -239,7 +244,10 @@ function BudgetVisual() {
         <span className="tnum text-[10px] text-slate">€420 of €600</span>
       </div>
       <div className="h-2.5 overflow-hidden rounded-full bg-ink/10">
-        <span className="block h-full w-[70%] rounded-full bg-accent" />
+        <span
+          className="loop-bar rounded-full bg-accent"
+          style={{ "--bar-to": "70%" } as React.CSSProperties}
+        />
       </div>
       <div className="flex flex-wrap gap-1.5">
         <Pill>€180 left</Pill>
@@ -264,10 +272,11 @@ function FlowVisual() {
           { label: "Rent", value: "€900.00" },
           { label: "Savings", value: "€300.00" },
           { label: "Bills", value: "€250.00" },
-        ].map((row) => (
+        ].map((row, index) => (
           <span
             key={row.label}
-            className="flex items-center justify-between gap-3 rounded-[10px] border border-line bg-white px-2.5 py-1.5"
+            className="flow-row flex items-center justify-between gap-3 rounded-[10px] border border-line bg-white px-2.5 py-1.5"
+            style={{ animationDelay: `${index * 420}ms` }}
           >
             <span className="text-[10px] text-slate">{row.label}</span>
             <span className="tnum text-[10px] font-medium text-ink">
@@ -296,7 +305,10 @@ function PotVisual() {
           <span className="tnum">65%</span>
         </div>
         <div className="mt-1.5 h-2 overflow-hidden rounded-full bg-ink/10">
-          <span className="block h-full w-[65%] rounded-full bg-accent" />
+          <span
+            className="loop-bar rounded-full bg-accent"
+            style={{ "--bar-to": "65%" } as React.CSSProperties}
+          />
         </div>
       </div>
     </div>
@@ -308,7 +320,7 @@ function OrbitVisual() {
     <div className="relative h-full">
       <span
         aria-hidden="true"
-        className="absolute inset-0 m-auto size-[104px] rounded-full border border-dashed border-ink/15"
+        className="orbit-spin absolute inset-0 m-auto size-[104px] rounded-full border border-dashed border-ink/15"
       />
       <span className="absolute inset-0 m-auto flex size-10 items-center justify-center rounded-full bg-accent text-white">
         <svg
@@ -348,7 +360,8 @@ function ShieldVisual() {
         <span className="size-1.5 rounded-full bg-accent" />
         New device blocked
       </Pill>
-      <span className="flex size-12 items-center justify-center rounded-full bg-accent text-white">
+      <span className="relative flex size-12 items-center justify-center rounded-full bg-accent text-white">
+        <span aria-hidden="true" className="shield-ring absolute inset-0 rounded-full bg-accent/35" />
         <svg
           width="20"
           height="20"
@@ -482,188 +495,9 @@ function GroundPhoto({ src, veil = "bg-white/90" }: { src: string; veil?: string
   );
 }
 
-/** The product shot under the hero: browser chrome, then the app. */
+/** The product shot under the hero: the online banking overview, live. */
 function ProductFrame() {
-  return (
-    <div className="frame-fade relative mx-auto w-full max-w-[1000px] overflow-hidden rounded-t-[24px] border border-b-0 border-line bg-[#f7f8f9]">
-      {/* Browser chrome */}
-      <div className="flex items-center gap-4 border-b border-line bg-white/70 px-4 py-2.5">
-        <div className="flex items-center gap-1.5">
-          <span className="size-2.5 rounded-full border border-red-600/40 bg-red-500" />
-          <span className="size-2.5 rounded-full border border-amber-500/40 bg-amber-400" />
-          <span className="size-2.5 rounded-full border border-emerald-600/40 bg-emerald-500" />
-        </div>
-        <div className="mx-auto hidden w-full max-w-[220px] items-center justify-center gap-2 rounded-lg border border-line bg-white px-3 py-1 text-[11px] text-slate sm:flex">
-          <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
-            <path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7" />
-          </svg>
-          debrapay.com
-        </div>
-        <div className="ml-auto flex items-center gap-2 text-slate/60 sm:ml-0">
-          <span className="size-1.5 rounded-full bg-current" />
-          <span className="size-1.5 rounded-full bg-current" />
-          <span className="size-1.5 rounded-full bg-current" />
-        </div>
-      </div>
-
-      {/* App bar */}
-      <div className="flex items-center justify-between gap-4 border-b border-line bg-white px-4 py-3 sm:px-6">
-        <span className="text-[13px] font-extrabold tracking-[-0.04em] text-ink">
-          debrapay<span className="text-accent">.</span>
-        </span>
-        <div className="hidden items-center gap-1 rounded-full border border-line bg-[#f7f8f9] p-1 md:flex">
-          <span className="rounded-full px-3 py-1.5 text-[11px] text-slate">Overview</span>
-          <span className="flex items-center gap-1.5 rounded-full bg-accent px-3 py-1.5 text-[11px] font-semibold text-white">
-            <span className="size-1.5 rounded-full bg-white" />
-            Cashflow
-          </span>
-          <span className="rounded-full px-3 py-1.5 text-[11px] text-slate">Spending</span>
-          <span className="rounded-full px-3 py-1.5 text-[11px] text-slate">Savings</span>
-        </div>
-        <div className="flex items-center gap-2">
-          <span className="flex size-7 items-center justify-center rounded-full border border-line text-slate">
-            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
-              <circle cx="11" cy="11" r="7" />
-              <path d="m21 21-4.3-4.3" />
-            </svg>
-          </span>
-          <span className="flex size-7 items-center justify-center rounded-full bg-lifted text-[9px] font-bold text-ink">
-            DR
-          </span>
-        </div>
-      </div>
-
-      {/* Body */}
-      <div className="flex bg-[#f7f8f9]">
-        <div className="hidden w-40 shrink-0 flex-col gap-1 border-r border-line bg-white p-3 lg:flex">
-          {[
-            ["Dashboard", true],
-            ["Cashflow", false],
-            ["Accounts", false],
-            ["Savings", false],
-            ["Cards", false],
-            ["Statements", false],
-          ].map(([label, active]) => (
-            <span
-              key={String(label)}
-              className={`flex items-center gap-2 rounded-md px-3 py-2 text-[11px] ${
-                active
-                  ? "bg-accent/8 font-semibold text-accent-deep"
-                  : "text-slate"
-              }`}
-            >
-              <span
-                className={`size-1.5 rounded-full ${active ? "bg-accent" : "bg-ink/15"}`}
-              />
-              {label}
-            </span>
-          ))}
-        </div>
-
-        <div className="flex-1 p-3.5 sm:p-5">
-          <div className="mb-3.5 grid grid-cols-2 gap-3 lg:grid-cols-4">
-            {[
-              { label: "Total balance", value: "€24,850", note: "+4.2% this month" },
-              { label: "Monthly cashflow", value: "+€1,820", note: "Net after expenses" },
-              { label: "Savings rate", value: "4.30%", note: "AER, variable" },
-              { label: "Investments", value: "+14.8%", note: "Year to date" },
-            ].map((stat) => (
-              <div
-                key={stat.label}
-                className="rounded-[14px] border border-line bg-white p-3"
-              >
-                <p className="text-[10px] text-slate">{stat.label}</p>
-                <p className="tnum mt-1 text-base font-semibold tracking-tight text-ink">
-                  {stat.value}
-                </p>
-                <p className="mt-1 text-[9px] text-slate">{stat.note}</p>
-              </div>
-            ))}
-          </div>
-
-          <div className="grid gap-3.5 lg:grid-cols-12">
-            <div className="rounded-[14px] border border-line bg-white p-4 lg:col-span-7">
-              <div className="mb-3 flex items-center justify-between">
-                <p className="text-[11px] font-semibold text-ink">
-                  Scheduled payments
-                </p>
-                <span className="rounded-full border border-line px-2 py-0.5 text-[9px] text-slate">
-                  This week
-                </span>
-              </div>
-              <div className="grid grid-cols-7 border-b border-line pb-2 text-center">
-                {["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"].map((day, i) => (
-                  <span key={day} className="flex flex-col items-center">
-                    <span className="text-[9px] text-slate">{day}</span>
-                    <span className="text-[10px] font-semibold text-ink">
-                      {16 + i}
-                    </span>
-                  </span>
-                ))}
-              </div>
-              <div className="relative mt-3 flex flex-col gap-4 pb-2 text-[9px] text-slate">
-                {["9:00", "11:00", "13:00"].map((time) => (
-                  <span key={time} className="flex items-center gap-3">
-                    <span className="w-8 shrink-0">{time}</span>
-                    <span className="flex-1 border-b border-dashed border-line" />
-                  </span>
-                ))}
-                <div className="absolute top-1 right-4 left-14 flex items-center justify-between rounded-[10px] bg-ink p-2.5 text-white">
-                  <span>
-                    <span className="block text-[10px] font-medium">
-                      Salary
-                    </span>
-                    <span className="block text-[9px] text-accent-lit">
-                      +€2,450 · Cleared
-                    </span>
-                  </span>
-                  <span className="h-5 w-1 rounded-full bg-accent" />
-                </div>
-                <div className="absolute right-6 bottom-0 left-24 flex items-center justify-between rounded-[10px] border border-line bg-white p-2">
-                  <span>
-                    <span className="block text-[10px] font-medium text-ink">
-                      Rent
-                    </span>
-                    <span className="block text-[9px] text-slate">
-                      €900 · Friday
-                    </span>
-                  </span>
-                  <span className="rounded-full bg-lifted px-1.5 py-0.5 text-[8px] text-ink">
-                    Set
-                  </span>
-                </div>
-              </div>
-            </div>
-
-            <div className="rounded-[14px] border border-line bg-white p-4 lg:col-span-5">
-              <p className="text-[11px] font-semibold text-ink">
-                Weekly spending
-              </p>
-              <p className="mt-1 flex items-center gap-2">
-                <span className="tnum text-sm font-semibold text-ink">
-                  €428.50
-                </span>
-                <span className="rounded-full border border-accent/20 bg-accent/8 px-1.5 py-0.5 text-[9px] font-semibold text-accent-deep">
-                  -8.4%
-                </span>
-              </p>
-              <div className="mt-4 flex h-24 items-end justify-between gap-2">
-                {[35, 28, 65, 45, 92, 60, 75].map((height, index) => (
-                  <span
-                    key={index}
-                    style={{ height: `${height}%` }}
-                    className={`w-full max-w-5 rounded ${
-                      index === 4 ? "bg-accent" : "bg-accent/15"
-                    }`}
-                  />
-                ))}
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
-    </div>
-  );
+  return <DashboardPreview />;
 }
 
 export default function HomePage() {

@@ -96,13 +96,6 @@ function Login() {
         }
       />
 
-      {!isConfigured ? (
-        <p className="rounded-[14px] border border-line bg-lifted px-4 py-3 text-[13px] leading-relaxed text-ink-soft">
-          <strong className="font-medium text-ink">Demo build.</strong> Enter
-          any email address and any password to look around the dashboard.
-        </p>
-      ) : null}
-
       <form onSubmit={signIn} noValidate className="flex flex-col gap-5">
         <Field label={t("auth.email")} htmlFor={emailId}>
           <TextInput
