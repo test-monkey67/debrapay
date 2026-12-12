@@ -835,6 +835,7 @@ export default function HomePage() {
                   <Photo
                     src={step.image}
                     alt={step.alt}
+                    position={step.title === "Get verified" ? "50% 16%" : undefined}
                     className="mb-7 aspect-[4/3] w-full rounded-[18px]"
                   />
                   <span className="relative z-10 mb-5 flex size-10 items-center justify-center rounded-full bg-accent/8 text-accent ring-8 ring-white transition-all duration-300 group-hover:scale-110 group-hover:bg-accent/15">
