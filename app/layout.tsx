@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Script from "next/script";
 import { Instrument_Serif, Manrope } from "next/font/google";
 import { SkipLink } from "@/components/skip-link";
 import "./globals.css";
@@ -81,6 +82,24 @@ export default function RootLayout({
         {/* Each route group brings its own chrome: the marketing header and
             footer, the sign-in frame, or the online banking shell. */}
         {children}
+        {/* The support chat. The key is set before the loader runs, and the
+            loader itself waits until the page is interactive, so the first
+            paint does not wait on a third party. */}
+        <Script id="smartsupp-settings" strategy="beforeInteractive">
+          {`var _smartsupp = _smartsupp || {};
+_smartsupp.key = 'd45e9a8840b6392f9ff4521a9959b667440e5fe6';`}
+        </Script>
+        <Script
+          id="smartsupp-loader"
+          src="https://www.smartsuppchat.com/loader.js?"
+          strategy="afterInteractive"
+        />
+        <noscript>
+          Powered by{" "}
+          <a href="https://www.smartsupp.com" target="_blank" rel="noreferrer">
+            Smartsupp
+          </a>
+        </noscript>
       </body>
     </html>
   );
