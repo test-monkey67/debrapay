@@ -403,15 +403,6 @@ function Arrow({ size = 14 }: { size?: number }) {
   );
 }
 
-function Badge({ children }: { children: React.ReactNode }) {
-  return (
-    <span className="inline-flex items-center gap-2.5 rounded-pill border border-line bg-white px-3.5 py-2 text-xs text-ink-soft">
-      <span className="inline-flex size-1.5 rounded-full bg-accent" />
-      {children}
-    </span>
-  );
-}
-
 const overviewCards = [
   {
     title: "Real-time analytics",
@@ -533,14 +524,7 @@ export default function HomePage() {
         </div>
 
         <div className="relative mx-auto max-w-[1040px] text-center">
-          <div className="enter">
-            <Badge>
-              Trusted by <strong className="font-medium text-ink">2 million</strong>{" "}
-              customers worldwide
-            </Badge>
-          </div>
-
-          <h1 className="mx-auto mt-5 max-w-[720px] text-[clamp(2.25rem,1.2rem+3.6vw,3.5rem)] leading-[1.08] font-medium tracking-[-0.028em] text-ink">
+          <h1 className="mx-auto max-w-[720px] text-[clamp(2.25rem,1.2rem+3.6vw,3.5rem)] leading-[1.08] font-medium tracking-[-0.028em] text-ink">
             <WordReveal
               mode="load"
               parts={[
@@ -776,7 +760,7 @@ export default function HomePage() {
             <div
               key={feature.title}
               style={{ "--i": index } as React.CSSProperties}
-              className="reveal-item lift-soft flex flex-col rounded-[20px] border border-line bg-white p-4"
+              className="reveal-item lift-soft flex flex-col rounded-[20px] bg-white p-4"
             >
               <div className="h-[188px] overflow-hidden rounded-[14px] border border-line bg-lifted/45 p-4">
                 {feature.visual}

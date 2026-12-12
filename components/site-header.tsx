@@ -311,9 +311,12 @@ export function SiteHeader() {
         id="mobile-nav"
         data-open={mobileOpen}
         inert={!mobileOpen}
-        className="nav-sheet fixed inset-0 z-40 overflow-y-auto bg-canvas px-6 pt-24 sm:px-10 sm:pt-28 md:hidden"
+        className="nav-sheet fixed inset-0 z-40 flex flex-col bg-canvas md:hidden"
       >
-        <div className="flex flex-col">
+        {/* The links scroll on their own so the account buttons below never
+            move, however many groups are open. */}
+        <div className="min-h-0 flex-1 overflow-y-auto px-6 pt-24 sm:px-10 sm:pt-28">
+          <div className="flex flex-col">
           {sheetGroups.map((group, index) => {
             const isFolded = sheetGroup !== group.key;
             const panelId = `mobile-nav-${group.key}`;
@@ -405,21 +408,25 @@ export function SiteHeader() {
           </div>
         </div>
 
-        <div className="mt-6 flex flex-col gap-3 pb-10">
-          <Link
-            href="/open-account"
-            onClick={() => setMobileOpen(false)}
-            className="block rounded-pill bg-ink px-6 py-4 text-center font-medium text-canvas transition-transform duration-200 ease-out-soft active:scale-[0.98]"
-          >
-            {t("site.openAccount")}
-          </Link>
-          <Link
-            href="/login"
-            onClick={() => setMobileOpen(false)}
-            className="block rounded-pill border border-ink/15 px-6 py-4 text-center font-medium transition-transform duration-200 ease-out-soft active:scale-[0.98]"
-          >
-            {t("site.login")}
-          </Link>
+        </div>
+
+        <div className="shrink-0 border-t border-line bg-canvas px-6 pt-4 pb-6 sm:px-10">
+          <div className="flex flex-col gap-3">
+            <Link
+              href="/open-account"
+              onClick={() => setMobileOpen(false)}
+              className="block rounded-pill bg-ink px-6 py-4 text-center font-medium text-canvas transition-transform duration-200 ease-out-soft active:scale-[0.98]"
+            >
+              {t("site.openAccount")}
+            </Link>
+            <Link
+              href="/login"
+              onClick={() => setMobileOpen(false)}
+              className="block rounded-pill border border-ink/15 px-6 py-4 text-center font-medium transition-transform duration-200 ease-out-soft active:scale-[0.98]"
+            >
+              {t("site.login")}
+            </Link>
+          </div>
         </div>
       </div>
     </header>

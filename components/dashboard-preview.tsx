@@ -225,7 +225,7 @@ export function DashboardPreview() {
               </button>
               <span className="relative flex size-6 items-center justify-center rounded-full border border-line bg-white text-slate">
                 <Bell className="size-3" aria-hidden="true" />
-                <span className="absolute -top-0.5 -right-0.5 size-2 rounded-full border border-white bg-accent" />
+                <span className="absolute -top-0.5 -right-0.5 size-2 animate-pulse rounded-full border border-white bg-accent" />
               </span>
               <span className="flex size-6 items-center justify-center rounded-full bg-accent text-[7px] font-semibold text-white">
                 AW
@@ -244,8 +244,23 @@ export function DashboardPreview() {
                   preserveAspectRatio="none"
                   className="pointer-events-none absolute inset-0 -z-10 h-full w-full opacity-70"
                 >
-                  <path d="M-20 250C160 70 420 20 610 70c90 24 150 70 210 150" stroke="var(--color-accent-lit)" strokeWidth="1.25" strokeLinecap="round" />
-                  <path d="M-40 300C200 150 420 120 820 180" stroke="var(--color-accent-lit)" strokeOpacity="0.35" strokeWidth="1" strokeLinecap="round" />
+                  <path
+                    className="chart-line"
+                    pathLength={1}
+                    d="M-20 250C160 70 420 20 610 70c90 24 150 70 210 150"
+                    stroke="var(--color-accent-lit)"
+                    strokeWidth="1.25"
+                    strokeLinecap="round"
+                  />
+                  <path
+                    className="chart-line chart-line-slow"
+                    pathLength={1}
+                    d="M-40 300C200 150 420 120 820 180"
+                    stroke="var(--color-accent-lit)"
+                    strokeOpacity="0.35"
+                    strokeWidth="1"
+                    strokeLinecap="round"
+                  />
                 </svg>
                 <div className="flex items-start justify-between gap-3">
                   <p className="text-[10px] text-canvas/75">Good afternoon, Amélia</p>

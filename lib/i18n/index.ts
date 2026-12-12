@@ -71,7 +71,10 @@ function read(): Locale {
 }
 
 function snapshot() {
-  return (chosen ??= read());
+  // The product is shown in English only. The other catalogues stay in
+  // the repository, but nothing chooses them for now.
+  void read;
+  return (chosen ??= SOURCE);
 }
 
 function serverSnapshot(): Locale {
@@ -93,15 +96,8 @@ function write(next: Locale) {
  * without the i18n layer knowing the API exists.
  */
 export function setLocale(next: Locale) {
-  if (!isLocale(next)) return;
-  explicit = true;
-  write(next);
-  chosen = next;
-  setCurrentLocale(next);
-  notifyLocale();
-  window.dispatchEvent(
-    new CustomEvent("cdc:locale", { detail: next }),
-  );
+  // English only for now: a request to change language is ignored.
+  void next;
 }
 
 /**
@@ -110,11 +106,8 @@ export function setLocale(next: Locale) {
  * overrides the switcher under the customer's hand.
  */
 export function adoptProfileLocale(next: unknown) {
-  if (explicit || !isLocale(next) || next === snapshot()) return;
-  write(next);
-  chosen = next;
-  setCurrentLocale(next);
-  notifyLocale();
+  // English only for now, so a language saved on the profile is ignored.
+  void next;
 }
 
 /** Keep the formatters in step before the first paint, in the browser only. */

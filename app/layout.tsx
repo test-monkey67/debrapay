@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 import { Instrument_Serif, Manrope } from "next/font/google";
-import { LocaleWidget } from "@/components/locale-widget";
 import { SkipLink } from "@/components/skip-link";
 import "./globals.css";
 
@@ -82,8 +81,6 @@ export default function RootLayout({
         {/* Each route group brings its own chrome: the marketing header and
             footer, the sign-in frame, or the online banking shell. */}
         {children}
-        {/* One language switch for the whole product. */}
-        <LocaleWidget />
       </body>
     </html>
   );

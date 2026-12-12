@@ -2290,3 +2290,40 @@
     width: var(--bar-to, 70%);
   }
 }
+
+/* ---- Slow drift -------------------------------------------------------
+   Photographs breathe while they sit on the page: a very slow push in,
+   then back, so a long marketing page is never quite still. The hover
+   scale in `.ph img` still wins while a pointer is on the card.
+*/
+@keyframes photo-drift {
+  from {
+    transform: scale(1.01);
+  }
+  to {
+    transform: scale(1.05);
+  }
+}
+
+.ph img {
+  animation: photo-drift 24s var(--ease-out-soft) infinite alternate;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ph img {
+    animation: none;
+  }
+
+  .skeleton::after {
+    animation: none;
+  }
+}
+
+.chart-line-slow {
+  animation-duration: 9s;
+}
+
+/* A hovered picture stops drifting so the pointer's own scale applies. */
+.group:hover .ph img {
+  animation: none;
+}
