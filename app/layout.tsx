@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Script from "next/script";
 import { Instrument_Serif, Manrope } from "next/font/google";
 import { SkipLink } from "@/components/skip-link";
+import { SupportChat } from "@/components/support-chat";
 import "./globals.css";
 
 const manrope = Manrope({
@@ -89,17 +90,7 @@ export default function RootLayout({
           {`var _smartsupp = _smartsupp || {};
 _smartsupp.key = 'd45e9a8840b6392f9ff4521a9959b667440e5fe6';`}
         </Script>
-        <Script
-          id="smartsupp-loader"
-          src="https://www.smartsuppchat.com/loader.js?"
-          strategy="afterInteractive"
-        />
-        <noscript>
-          Powered by{" "}
-          <a href="https://www.smartsupp.com" target="_blank" rel="noreferrer">
-            Smartsupp
-          </a>
-        </noscript>
+        <SupportChat />
       </body>
     </html>
   );
