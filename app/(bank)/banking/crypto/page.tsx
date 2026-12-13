@@ -1,18 +1,10 @@
 "use client";
 
-import { useRef, useState, type CSSProperties } from "react";
-import {
-  Bitcoin,
-  CheckCircle2,
-  CircleAlert,
-  FileUp,
-  Plus,
-} from "lucide-react";
-import { Sheet, useConfirm } from "@/components/app/overlay";
-import { useToast } from "@/components/app/toast";
+import { useId, useState } from "react";
 import {
   Action,
   CopyButton,
+  EmptyState,
   ErrorState,
   Facts,
   Field,
@@ -25,566 +17,260 @@ import {
   StatusPill,
   TextInput,
 } from "@/components/app/ui";
-import { ApiError, api, errorMessage, newIdempotencyKey } from "@/lib/bank/client";
-import { formatDate, formatTime, parseAmount } from "@/lib/bank/format";
-import { refreshAll, useCryptoDeposits, useCryptoMethods } from "@/lib/bank/hooks";
+import { useCryptoDeposits, useCryptoMethods, refreshAll } from "@/lib/api/hooks";
 import {
-  cryptoStatusLabel,
-  cryptoTone,
-  minor,
-  type CryptoDeposit,
-  type CryptoMethod,
-} from "@/lib/bank/trust";
-import { useT } from "@/lib/i18n";
+  cancelADepositBeforeSubmittingTheTransaction,
+  createACryptoDepositRequest,
+  optionallyUploadAPaymentScreenshot,
+  submitATransactionHashForManualReview,
+} from "@/lib/api/endpoints";
+import { errorMessage, newIdempotencyKey } from "@/lib/api/client";
+import { formatDate, money, parseAmount } from "@/lib/bank/format";
 
 /**
- * Paying in with crypto, as a request rather than a deposit.
- *
- * This is a manual-review workflow and the screen says so: sending coins
- * to the address starts a request, and the money is credited when somebody
- * at the bank has matched the transaction. Nothing here claims a payment
- * has been verified, because the client cannot verify one, and a screen
- * that said it had would be lying about someone's money.
- *
- * shortcut: the handoff gives these routes but not their bodies, so the
- * request keys (`method_id`, `amount_minor`, `currency`, `transaction_hash`,
- * `proof`) are the obvious names for what it describes. Confirm them with
- * the backend owner before this is relied on.
+ * Crypto deposits. A customer picks a method, asks for a EUR amount, sends
+ * the crypto to the address shown, then gives the transaction hash for
+ * manual review. Nothing is credited until an operator approves it.
  */
 export default function CryptoPage() {
-  const t = useT();
   const methods = useCryptoMethods();
   const deposits = useCryptoDeposits();
-  const [creating, setCreating] = useState(false);
-  const [opened, setOpened] = useState<CryptoDeposit | null>(null);
-
-  const enabled = methods.items.filter((m) => m.enabled !== false);
-  const rows = deposits.items;
-
-  return (
-    <>
-      <ScreenHeader
-        label={t("bank.crypto.label")}
-        back={{ href: "/banking/add-money", label: t("nav.addMoney") }}
-        actions={
-          enabled.length ? (
-            <Action
-              icon={
-                <Plus aria-hidden="true" className="size-4" strokeWidth={2} />
-              }
-              onClick={() => setCreating(true)}
-            >
-              {t("bank.crypto.newDeposit")}
-            </Action>
-          ) : null
-        }
-      />
-
-      <p
-        role="note"
-        className="flex items-start gap-3 rounded-btn bg-butter/70 px-4 py-3 text-sm text-caution"
-      >
-        <CircleAlert
-          aria-hidden="true"
-          className="mt-0.5 size-5 shrink-0"
-          strokeWidth={1.75}
-        />
-        <span>{t("bank.crypto.notice")}</span>
-      </p>
-
-      <Panel>
-        <PanelHead title={t("bank.crypto.methodsTitle")} />
-        {methods.error ? (
-          <ErrorState
-            message={t("bank.crypto.methodsError")}
-            onRetry={() => methods.mutate()}
-          />
-        ) : !methods.data ? (
-          <div aria-hidden="true" className="flex flex-col gap-4">
-            {Array.from({ length: 2 }, (_, i) => (
-              <Skeleton key={i} className="h-5 w-64" />
-            ))}
-          </div>
-        ) : enabled.length === 0 ? (
-          <p className="text-sm text-slate">{t("bank.crypto.methodsEmpty")}</p>
-        ) : (
-          <ul className="flex flex-col divide-y divide-line">
-            {enabled.map((method, i) => (
-              <MethodRow key={method.id} method={method} index={i} />
-            ))}
-          </ul>
-        )}
-      </Panel>
-
-      <Panel>
-        <PanelHead title={t("bank.crypto.requestsTitle")} />
-        {deposits.error ? (
-          <ErrorState
-            message={t("bank.crypto.requestsError")}
-            onRetry={() => deposits.mutate()}
-          />
-        ) : !deposits.data ? (
-          <div aria-hidden="true" className="flex flex-col gap-4">
-            {Array.from({ length: 2 }, (_, i) => (
-              <Skeleton key={i} className="h-6 w-48" />
-            ))}
-          </div>
-        ) : rows.length === 0 ? (
-          <p className="text-sm text-slate">
-            {t("bank.crypto.requestsEmpty")}
-          </p>
-        ) : (
-          <ul className="flex flex-col divide-y divide-line">
-            {rows.map((deposit) => (
-              <DepositRow
-                key={deposit.id}
-                deposit={deposit}
-                onOpen={() => setOpened(deposit)}
-              />
-            ))}
-          </ul>
-        )}
-      </Panel>
-
-      <CreateSheet
-        open={creating}
-        methods={enabled}
-        onClose={() => setCreating(false)}
-        onCreated={() => {
-          setCreating(false);
-          void refreshAll();
-        }}
-      />
-
-      <DepositSheet
-        deposit={opened}
-        onClose={() => setOpened(null)}
-        onChanged={() => void refreshAll()}
-      />
-    </>
-  );
-}
-
-/* ---- Methods ------------------------------------------------------------ */
-
-function MethodRow({ method, index }: { method: CryptoMethod; index: number }) {
-  const t = useT();
-  const detail =
-    method.min_amount_minor != null
-      ? t("bank.crypto.minimum", {
-          amount: minor(method.min_amount_minor, "EUR"),
-        })
-      : t("bank.crypto.noMinimum");
-  return (
-    <li
-      className="row-in flex flex-wrap items-center gap-x-4 gap-y-3 py-4 first:pt-0 last:pb-0"
-      style={{ "--i": index } as CSSProperties}
-    >
-      <span
-        aria-hidden="true"
-        className="grid size-11 shrink-0 place-items-center rounded-full bg-canvas"
-      >
-        <Bitcoin className="size-5 text-ink-soft" strokeWidth={1.75} />
-      </span>
-      <span className="min-w-0 flex-1">
-        <span className="block font-medium">{method.name ?? method.asset}</span>
-        <span className="block text-sm text-slate">
-          {[method.network, detail].filter(Boolean).join(" · ")}
-        </span>
-      </span>
-      <StatusPill tone="credit">{t("bank.crypto.available")}</StatusPill>
-    </li>
-  );
-}
-
-/* ---- Deposits list ------------------------------------------------------ */
-
-function DepositRow({
-  deposit,
-  onOpen,
-}: {
-  deposit: CryptoDeposit;
-  onOpen: () => void;
-}) {
-  const t = useT();
-  const shown = deposit.quoted_amount_minor ?? deposit.amount_minor;
-  return (
-    <li className="row-in flex flex-wrap items-center gap-x-4 gap-y-3 py-4 first:pt-0 last:pb-0">
-      <span className="min-w-0 flex-1">
-        <span className="block font-medium">
-          {deposit.asset ?? t("bank.crypto.depositFallback")}
-          {deposit.network ? (
-            <span className="font-normal text-slate"> · {deposit.network}</span>
-          ) : null}
-        </span>
-        <span className="tnum block text-sm text-slate">
-          {deposit.created_at
-            ? `${formatDate(deposit.created_at)} · ${formatTime(deposit.created_at)}`
-            : deposit.id}
-        </span>
-      </span>
-      <span className="flex shrink-0 flex-col items-end gap-1.5">
-        <span className="tnum font-medium">
-          {shown != null
-            ? minor(shown, deposit.currency ?? "EUR")
-            : "—"}
-        </span>
-        <StatusPill
-          tone={cryptoTone[deposit.status] ?? "neutral"}
-          waiting={
-            deposit.status === "awaiting_payment" ||
-            deposit.status === "submitted" ||
-            deposit.status === "under_review"
-          }
-        >
-          {t(cryptoStatusLabel[deposit.status] ?? deposit.status)}
-        </StatusPill>
-      </span>
-      <Action size="sm" tone="quiet" onClick={onOpen} className="shrink-0">
-        {t("bank.crypto.details")}
-      </Action>
-    </li>
-  );
-}
-
-/* ---- Create ------------------------------------------------------------- */
-
-const CURRENCIES = ["EUR", "USD"];
-
-function CreateSheet({
-  open,
-  methods,
-  onClose,
-  onCreated,
-}: {
-  open: boolean;
-  methods: CryptoMethod[];
-  onClose: () => void;
-  onCreated: () => void;
-}) {
-  const t = useT();
-  const toast = useToast();
+  const ids = { method: useId(), amount: useId(), hash: useId(), file: useId() };
   const [methodId, setMethodId] = useState("");
   const [amount, setAmount] = useState("");
-  const [currency, setCurrency] = useState(CURRENCIES[0]);
-  const [busy, setBusy] = useState(false);
-  const [fields, setFields] = useState<Record<string, string>>({});
+  const [busy, setBusy] = useState<string>();
+  const [problem, setProblem] = useState<string>();
+  const [notice, setNotice] = useState<string>();
+  const [hash, setHash] = useState("");
+  const [file, setFile] = useState<File | null>(null);
 
-  const cents = parseAmount(amount);
-  const method = methods.find((m) => m.id === methodId) ?? methods[0];
-  const ready = Boolean(method) && cents != null && cents > 0;
+  const options = methods.data?.items ?? [];
+  const chosen = options.find((option) => option.id === methodId) ?? options[0];
 
-  async function create() {
-    if (!method || cents == null) return;
-    setBusy(true);
-    setFields({});
+  async function create(event: React.FormEvent) {
+    event.preventDefault();
+    setProblem(undefined);
+    setNotice(undefined);
+    if (!chosen) return setProblem("No deposit method is available yet.");
+    const cents = parseAmount(amount);
+    if (!cents || cents <= 0) return setProblem("Enter an amount in euro.");
+    setBusy("create");
     try {
-      await api.post(
-        "/crypto-deposits",
-        { method_id: method.id, amount_minor: cents, currency },
-        { idempotencyKey: newIdempotencyKey() },
+      const deposit = await createACryptoDepositRequest({
+        idempotencyKey: newIdempotencyKey(),
+        body: { method_id: chosen.id, amount_minor: cents },
+      });
+      setNotice(
+        `Send exactly ${deposit.expected_asset_amount} ${deposit.asset_symbol} to the address below, then give the transaction hash.`,
       );
-      toast.success(
-        t("bank.crypto.depositStarted"),
-        t("bank.crypto.depositStartedBody"),
-      );
-      onCreated();
-    } catch (e) {
-      if (e instanceof ApiError && Object.keys(e.fields).length)
-        setFields(e.fields);
-      else toast.error(t("bank.crypto.startError"), errorMessage(e));
+      setAmount("");
+      await refreshAll();
+    } catch (cause) {
+      setProblem(errorMessage(cause));
     } finally {
-      setBusy(false);
+      setBusy(undefined);
     }
   }
 
+  const rows = deposits.data?.items ?? [];
+
   return (
-    <Sheet
-      open={open}
-      onClose={onClose}
-      title={t("bank.crypto.startTitle")}
-      dismissible={!busy}
-      footer={
-        <>
-          <Action tone="quiet" onClick={onClose} disabled={busy}>
-            {t("bank.crypto.cancel")}
-          </Action>
-          <Action busy={busy} disabled={!ready} onClick={create}>
-            {t("bank.crypto.startIt")}
-          </Action>
-        </>
-      }
-    >
-      <div className="flex flex-col gap-6">
-        <Field label={t("bank.crypto.method")} htmlFor="method">
-          <Select
-            id="method"
-            value={method?.id ?? ""}
-            onChange={(e) => setMethodId(e.target.value)}
-          >
-            {methods.map((m) => (
-              <option key={m.id} value={m.id}>
-                {m.name ?? m.asset}
-                {m.network ? ` · ${m.network}` : ""}
-              </option>
-            ))}
-          </Select>
-        </Field>
+    <main className="flex flex-col gap-6 sm:gap-8">
+      <ScreenHeader label="Crypto deposits" />
 
-        <Field
-          label={t("bank.crypto.amount")}
-          htmlFor="amount"
-          error={fields.amount_minor}
-          hint={t("bank.crypto.amountHint")}
-        >
-          <MoneyInput
-            id="amount"
-            value={amount}
-            onChange={setAmount}
-            invalid={Boolean(fields.amount_minor)}
+      <Panel>
+        <PanelHead title="Deposit methods" />
+        {methods.isLoading ? (
+          <Skeleton className="h-16 w-full" />
+        ) : options.length === 0 ? (
+          <p className="text-sm text-slate">
+            No deposit method is enabled right now. A method has to be configured by
+            an administrator before a deposit can be made.
+          </p>
+        ) : (
+          <ul className="divide-y divide-line">
+            {options.map((option) => (
+              <li key={option.id} className="flex flex-wrap items-center justify-between gap-3 py-3 first:pt-0 last:pb-0">
+                <span>
+                  <span className="block font-medium">
+                    {option.name} · {option.asset_symbol}
+                  </span>
+                  <span className="tnum block text-sm break-all text-slate">{option.deposit_address}</span>
+                  <span className="block text-sm text-slate">
+                    Network {option.network} · rate {option.rate_numerator}/{option.rate_denominator}
+                  </span>
+                </span>
+                <CopyButton value={option.deposit_address} label="deposit address" />
+              </li>
+            ))}
+          </ul>
+        )}
+      </Panel>
+
+      <Panel>
+        <PanelHead title="New deposit" />
+        <form onSubmit={create} noValidate className="flex flex-col gap-4">
+          <Field label="Method" htmlFor={ids.method}>
+            <Select id={ids.method} value={chosen?.id ?? ""} onChange={(e) => setMethodId(e.target.value)}>
+              {options.map((option) => (
+                <option key={option.id} value={option.id}>
+                  {option.name} ({option.asset_symbol} on {option.network})
+                </option>
+              ))}
+            </Select>
+          </Field>
+          <Field label="Amount to credit (EUR)" htmlFor={ids.amount}>
+            <MoneyInput id={ids.amount} value={amount} onChange={setAmount} size="md" />
+          </Field>
+          {problem ? <ErrorState message={problem} /> : null}
+          {notice ? (
+            <p role="status" className="rounded-btn bg-mint px-4 py-3 text-sm text-credit">
+              {notice}
+            </p>
+          ) : null}
+          <Action type="submit" busy={busy === "create"} className="self-start" disabled={!chosen}>
+            Create deposit request
+          </Action>
+        </form>
+      </Panel>
+
+      <Panel>
+        <PanelHead title="Your deposits" />
+        {deposits.isLoading ? (
+          <Skeleton className="h-24 w-full" />
+        ) : rows.length === 0 ? (
+          <EmptyState
+            word="Zero"
+            title="No deposits yet"
+            body="A deposit appears here as soon as you ask for one."
           />
-        </Field>
-
-        <Field label={t("bank.crypto.currency")} htmlFor="currency">
-          <Select
-            id="currency"
-            value={currency}
-            onChange={(e) => setCurrency(e.target.value)}
-          >
-            {CURRENCIES.map((code) => (
-              <option key={code} value={code}>
-                {code}
-              </option>
+        ) : (
+          <ul className="flex flex-col gap-4">
+            {rows.map((deposit) => (
+              <li key={deposit.id} className="rounded-btn border border-ink/10 p-4">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <span className="font-medium">
+                    {money(deposit.requested_amount_minor)} · {deposit.asset_symbol} on {deposit.network}
+                  </span>
+                  <StatusPill tone={tone(deposit.status)}>{label(deposit.status)}</StatusPill>
+                </div>
+                <Facts
+                  className="mt-3"
+                  items={[
+                    { label: "Method", value: deposit.method_name },
+                    {
+                      label: "Address",
+                      value: (
+                        <span className="inline-flex items-center gap-2 break-all">
+                          {deposit.deposit_address}
+                          <CopyButton value={deposit.deposit_address} label="deposit address" />
+                        </span>
+                      ),
+                    },
+                    {
+                      label: "Send exactly",
+                      value: `${deposit.expected_asset_amount} ${deposit.asset_symbol}`,
+                    },
+                    { label: "Created", value: formatDate(deposit.created_at) },
+                    {
+                      label: "Transaction hash",
+                      value: deposit.submitted_transaction_hash ?? "Not given yet",
+                    },
+                  ]}
+                />
+                {deposit.status === "awaiting_payment" ? (
+                  <div className="mt-4 flex flex-col gap-3 border-t border-line pt-4">
+                    <Field label="Transaction hash" htmlFor={ids.hash}>
+                      <TextInput
+                        id={ids.hash}
+                        value={hash}
+                        onChange={(e) => setHash(e.target.value)}
+                        placeholder="Paste the hash from your wallet"
+                      />
+                    </Field>
+                    <Field label="Payment screenshot" htmlFor={ids.file} optional hint="Optional, up to 5 MB.">
+                      <input
+                        id={ids.file}
+                        type="file"
+                        accept="image/jpeg,image/png"
+                        onChange={(e) => setFile(e.target.files?.[0] ?? null)}
+                        className="w-full text-sm text-slate file:mr-3 file:rounded-pill file:border-0 file:bg-ink file:px-4 file:py-2 file:text-canvas"
+                      />
+                    </Field>
+                    <div className="flex flex-wrap gap-3">
+                      <Action
+                        size="sm"
+                        busy={busy === `submit-${deposit.id}`}
+                        onClick={() => {
+                          setBusy(`submit-${deposit.id}`);
+                          setProblem(undefined);
+                          submitATransactionHashForManualReview({
+                            deposit_id: deposit.id,
+                            body: { transaction_hash: hash.trim() },
+                          })
+                            .then(async () => {
+                              if (file) {
+                                const data = new FormData();
+                                data.append("file", file);
+                                await optionallyUploadAPaymentScreenshot({ deposit_id: deposit.id, form: data });
+                              }
+                              setHash("");
+                              setFile(null);
+                              setNotice("Your hash is with the review team.");
+                              await refreshAll();
+                            })
+                            .catch((cause) => setProblem(errorMessage(cause)))
+                            .finally(() => setBusy(undefined));
+                        }}
+                      >
+                        Submit for review
+                      </Action>
+                      <Action
+                        size="sm"
+                        tone="quiet"
+                        busy={busy === `cancel-${deposit.id}`}
+                        onClick={() => {
+                          setBusy(`cancel-${deposit.id}`);
+                          setProblem(undefined);
+                          cancelADepositBeforeSubmittingTheTransaction({ deposit_id: deposit.id })
+                            .then(async () => {
+                              setNotice("The deposit request is cancelled.");
+                              await refreshAll();
+                            })
+                            .catch((cause) => setProblem(errorMessage(cause)))
+                            .finally(() => setBusy(undefined));
+                        }}
+                      >
+                        Cancel
+                      </Action>
+                    </div>
+                  </div>
+                ) : null}
+                {deposit.expected_asset_amount ? (
+                  <p className="mt-3 text-sm text-slate">
+                    Expected: {deposit.expected_asset_amount} {deposit.asset_symbol}
+                  </p>
+                ) : null}
+              </li>
             ))}
-          </Select>
-        </Field>
-      </div>
-    </Sheet>
+          </ul>
+        )}
+      </Panel>
+    </main>
   );
 }
 
-/* ---- One deposit -------------------------------------------------------- */
+function label(status: string) {
+  return status
+    .split("_")
+    .map((part) => part.charAt(0).toUpperCase() + part.slice(1))
+    .join(" ");
+}
 
-const PROOF_TYPES = ["image/png", "image/jpeg", "image/webp"];
-const MAX_BYTES = 5 * 1024 * 1024;
-
-function DepositSheet({
-  deposit,
-  onClose,
-  onChanged,
-}: {
-  deposit: CryptoDeposit | null;
-  onClose: () => void;
-  onChanged: () => void;
-}) {
-  const t = useT();
-  const toast = useToast();
-  const confirm = useConfirm();
-  const [hash, setHash] = useState("");
-  const [file, setFile] = useState<File | null>(null);
-  const [busy, setBusy] = useState<string | null>(null);
-  const input = useRef<HTMLInputElement>(null);
-
-  if (!deposit) return null;
-
-  const awaiting = deposit.status === "awaiting_payment" || deposit.status === "pending";
-
-  async function send(kind: "submit" | "proof" | "cancel") {
-    if (!deposit) return;
-    setBusy(kind);
-    try {
-      if (kind === "submit") {
-        await api.post(`/crypto-deposits/${deposit.id}/submit`, {
-          transaction_hash: hash.trim(),
-        });
-        toast.success(
-          t("bank.crypto.thanks"),
-          t("bank.crypto.thanksBody"),
-        );
-      } else if (kind === "proof") {
-        if (!file) return;
-        const form = new FormData();
-        form.set("proof", file);
-        await api.upload(`/crypto-deposits/${deposit.id}/proof`, form);
-        toast.success(t("bank.crypto.screenshotAttached"));
-        setFile(null);
-        if (input.current) input.current.value = "";
-      } else {
-        await api.post(`/crypto-deposits/${deposit.id}/cancel`, {});
-        toast.success(t("bank.crypto.cancelled"));
-        onClose();
-      }
-      onChanged();
-    } catch (e) {
-      toast.error(t("bank.crypto.failed"), errorMessage(e));
-    } finally {
-      setBusy(null);
-    }
-  }
-
-  async function cancel() {
-    const answer = await confirm({
-      title: t("bank.crypto.cancelTitle"),
-      body: t("bank.crypto.cancelBody"),
-      confirmLabel: t("bank.crypto.cancelConfirm"),
-      tone: "danger",
-    });
-    if (answer.confirmed) void send("cancel");
-  }
-
-  return (
-    <Sheet
-      open
-      onClose={onClose}
-      title={`${deposit.asset ?? t("bank.crypto.depositFallback")}${deposit.network ? ` · ${deposit.network}` : ""}`}
-      dismissible={busy === null}
-      footer={
-        awaiting ? (
-          <>
-            <Action tone="danger" onClick={cancel} disabled={busy !== null}>
-              {t("bank.crypto.cancelRequest")}
-            </Action>
-            <Action
-              busy={busy === "submit"}
-              disabled={hash.trim().length < 8 || busy !== null}
-              onClick={() => void send("submit")}
-            >
-              {t("bank.crypto.submitTransaction")}
-            </Action>
-          </>
-        ) : undefined
-      }
-    >
-      <div className="flex flex-col gap-6">
-        <Facts
-          items={[
-            {
-              label: t("label.status"),
-              value: (
-                <StatusPill tone={cryptoTone[deposit.status] ?? "neutral"}>
-                  {t(cryptoStatusLabel[deposit.status] ?? deposit.status)}
-                </StatusPill>
-              ),
-            },
-            {
-              label: t("bank.crypto.weQuote"),
-              value:
-                deposit.quoted_amount_minor != null
-                  ? minor(
-                      deposit.quoted_amount_minor,
-                      deposit.currency ?? "EUR",
-                    )
-                  : t("bank.crypto.whenChecked"),
-            },
-            {
-              label: t("bank.crypto.youSaidSent"),
-              value:
-                deposit.amount_minor != null
-                  ? minor(deposit.amount_minor, deposit.currency ?? "EUR")
-                  : "—",
-            },
-          ]}
-        />
-
-        {deposit.address ? (
-          <div>
-            <p className="text-sm font-medium">{t("bank.crypto.sendTo")}</p>
-            <div className="mt-2 flex items-center gap-2 rounded-btn bg-canvas/70 px-4 py-3">
-              <span className="tnum min-w-0 flex-1 break-all text-sm">
-                {deposit.address}
-              </span>
-              <CopyButton
-                value={deposit.address}
-                label={t("bank.crypto.copyAddress")}
-                className="shrink-0"
-              />
-            </div>
-          </div>
-        ) : null}
-
-        {awaiting ? (
-          <>
-            <Field
-              label={t("bank.crypto.txHash")}
-              htmlFor="tx"
-              hint={t("bank.crypto.txHashHint")}
-            >
-              <TextInput
-                id="tx"
-                value={hash}
-                spellCheck={false}
-                autoComplete="off"
-                onChange={(e) => setHash(e.target.value)}
-              />
-            </Field>
-
-            <Field
-              label={t("bank.crypto.screenshot")}
-              htmlFor="proof"
-              optional
-              hint={t("bank.crypto.screenshotHint")}
-            >
-              <label
-                htmlFor="proof"
-                className="flex cursor-pointer items-center gap-3 rounded-btn border border-dashed border-ink/25 px-4 py-5 text-sm transition-colors duration-200 hover:border-ink/45"
-              >
-                <FileUp
-                  aria-hidden="true"
-                  className="size-5 shrink-0 text-ink-soft"
-                  strokeWidth={1.75}
-                />
-                <span className={file ? "font-medium" : "text-slate"}>
-                  {file ? file.name : t("bank.crypto.chooseScreenshot")}
-                </span>
-                <input
-                  ref={input}
-                  id="proof"
-                  type="file"
-                  accept={PROOF_TYPES.join(",")}
-                  className="sr-only"
-                  onChange={(e) => {
-                    const chosen = e.target.files?.[0] ?? null;
-                    if (chosen && !PROOF_TYPES.includes(chosen.type)) {
-                      toast.error(t("bank.crypto.badFileType"));
-                      return;
-                    }
-                    if (chosen && chosen.size > MAX_BYTES) {
-                      toast.error(t("bank.crypto.fileTooLarge"));
-                      return;
-                    }
-                    setFile(chosen);
-                  }}
-                />
-              </label>
-              {file ? (
-                <Action
-                  size="sm"
-                  tone="outline"
-                  busy={busy === "proof"}
-                  disabled={busy !== null}
-                  onClick={() => void send("proof")}
-                  className="mt-3 self-start"
-                >
-                  {t("bank.crypto.attach")}
-                </Action>
-              ) : null}
-            </Field>
-          </>
-        ) : deposit.transaction_hash ? (
-          <p className="flex items-start gap-3 text-sm text-slate">
-            <CheckCircle2
-              aria-hidden="true"
-              className="mt-0.5 size-5 shrink-0 text-credit"
-              strokeWidth={1.75}
-            />
-            <span className="min-w-0">
-              {t("bank.crypto.haveTransactionBefore")}{" "}
-              <span className="tnum break-all">{deposit.transaction_hash}</span>{" "}
-              {t("bank.crypto.haveTransactionAfter")}
-            </span>
-          </p>
-        ) : null}
-      </div>
-    </Sheet>
-  );
+function tone(status: string) {
+  if (status === "approved") return "credit" as const;
+  if (status === "rejected") return "alert" as const;
+  if (status === "pending_review") return "info" as const;
+  if (status === "cancelled") return "neutral" as const;
+  return "caution" as const;
 }

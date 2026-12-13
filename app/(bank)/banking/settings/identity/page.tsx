@@ -1,7 +1,6 @@
 "use client";
 
-import { useRef, useState } from "react";
-import { BadgeCheck, Clock, FileUp, ShieldCheck, TriangleAlert } from "lucide-react";
+import { useId, useState } from "react";
 import {
   Action,
   ErrorState,
@@ -15,392 +14,206 @@ import {
   StatusPill,
   TextInput,
 } from "@/components/app/ui";
-import { api, ApiError, errorMessage } from "@/lib/bank/client";
+import { useKyc, refreshAll } from "@/lib/api/hooks";
+import { submitKyc } from "@/lib/api/endpoints";
+import { errorMessage } from "@/lib/api/client";
 import { formatDate } from "@/lib/bank/format";
-import { useKyc, useMe } from "@/lib/bank/hooks";
-import { kycLabel, kycTone } from "@/lib/bank/trust";
-import { useT } from "@/lib/i18n";
 
 /**
- * Proving who you are.
- *
- * The backend keeps the decision, so this screen is three states and one
- * form: nothing sent yet, a check in progress, and a decision — with the
- * reason when it went the wrong way, because "rejected" without a reason
- * is a dead end. A customer who has already been approved is shown that
- * and nothing else, so the screen is never re-opened by accident.
- *
- * The document is the only multipart request the customer app makes, and
- * it is not persisted anywhere in the browser: it goes straight from the
- * file input to the service.
+ * Identity verification, from `POST /kyc/submissions` and
+ * `GET /kyc/status`. The document upload is multipart and the API accepts
+ * JPEG, PNG and PDF up to 5 MB.
  */
 export default function IdentityPage() {
-  const t = useT();
-  const { data: kyc, error, mutate } = useKyc();
-
-  const header = (
-    <ScreenHeader
-      label={t("bank.identity.label")}
-      back={{ href: "/banking/settings", label: t("settings.title") }}
-    />
-  );
-
-  if (error) {
-    return (
-      <>
-        {header}
-        <ErrorState
-          message={t("bank.identity.loadError")}
-          onRetry={() => mutate()}
-        />
-      </>
-    );
-  }
-
-  if (!kyc) {
-    return (
-      <>
-        {header}
-        <Panel>
-          <Skeleton className="h-5 w-36" />
-          <div className="mt-6 flex flex-col gap-4">
-            {Array.from({ length: 3 }, (_, i) => (
-              <Skeleton key={i} className="h-4 w-56" />
-            ))}
-          </div>
-        </Panel>
-      </>
-    );
-  }
-
-  const approved = kyc.status === "approved";
-  const waiting = kyc.status === "pending" || kyc.status === "in_review";
-  const needsMore =
-    kyc.status === "rejected" || kyc.status === "info_requested";
-
-  return (
-    <>
-      {header}
-
-      <div className="grid gap-6 sm:gap-8 xl:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)]">
-        <div className="flex flex-col gap-6 sm:gap-8">
-          {approved ? (
-            <Panel>
-              <PanelHead title={t("bank.identity.approvedTitle")} />
-              <p className="measure-tight flex items-start gap-3 text-sm text-slate">
-                <BadgeCheck
-                  aria-hidden="true"
-                  className="mt-0.5 size-5 shrink-0 text-credit"
-                  strokeWidth={1.75}
-                />
-                <span>{t("bank.identity.approvedBody")}</span>
-              </p>
-            </Panel>
-          ) : waiting ? (
-            <Panel>
-              <PanelHead title={t("bank.identity.waitingTitle")} />
-              <p className="measure-tight flex items-start gap-3 text-sm text-slate">
-                <Clock
-                  aria-hidden="true"
-                  className="mt-0.5 size-5 shrink-0 text-link"
-                  strokeWidth={1.75}
-                />
-                <span>{t("bank.identity.waitingBody")}</span>
-              </p>
-            </Panel>
-          ) : (
-            <Submit
-              rejected={needsMore}
-              reason={kyc.reason}
-              onSent={() => mutate()}
-            />
-          )}
-        </div>
-
-        <div className="side-col flex flex-col gap-6 sm:gap-8">
-          <Panel>
-            <PanelHead title={t("bank.identity.statusTitle")} />
-            <Facts
-              items={[
-                {
-                  label: t("bank.identity.statusLabel"),
-                  value: (
-                    <StatusPill tone={kycTone[kyc.status] ?? "neutral"}>
-                      {t(kycLabel[kyc.status] ?? kyc.status)}
-                    </StatusPill>
-                  ),
-                },
-                {
-                  label: t("bank.identity.sentLabel"),
-                  value: kyc.submitted_at
-                    ? formatDate(kyc.submitted_at)
-                    : t("bank.identity.notYet"),
-                },
-                {
-                  label: t("bank.identity.decidedLabel"),
-                  value: kyc.reviewed_at
-                    ? formatDate(kyc.reviewed_at)
-                    : t("bank.identity.notYet"),
-                },
-              ]}
-            />
-          </Panel>
-
-          <Panel>
-            <PanelHead title={t("bank.identity.whyTitle")} />
-            <ul className="measure-tight flex flex-col gap-3 text-sm text-slate">
-              <li className="flex gap-3">
-                <ShieldCheck
-                  aria-hidden="true"
-                  className="mt-0.5 size-5 shrink-0 text-slate"
-                  strokeWidth={1.75}
-                />
-                <span>{t("bank.identity.whyBody1")}</span>
-              </li>
-              <li className="flex gap-3">
-                <TriangleAlert
-                  aria-hidden="true"
-                  className="mt-0.5 size-5 shrink-0 text-slate"
-                  strokeWidth={1.75}
-                />
-                <span>{t("bank.identity.whyBody2")}</span>
-              </li>
-            </ul>
-          </Panel>
-        </div>
-      </div>
-    </>
-  );
-}
-
-/* ---- The form ----------------------------------------------------------- */
-
-/**
- * shortcut: the handoff requires "personal information and an identity
- * document" without naming the fields, so these are the obvious names
- * (`full_name`, `date_of_birth`, `document_type`, `document`) and the
- * accepted types and 5 MB limit it does state. Confirm the field names
- * with the backend owner before this is relied on.
- */
-const DOCUMENTS = [
-  { value: "passport", labelKey: "bank.identity.documentPassport" },
-  { value: "id_card", labelKey: "bank.identity.documentIdCard" },
-  { value: "driving_licence", labelKey: "bank.identity.documentLicence" },
-] as const;
-
-const ACCEPTED = ["image/jpeg", "image/png", "application/pdf"];
-const MAX_BYTES = 5 * 1024 * 1024;
-
-function Submit({
-  rejected,
-  reason,
-  onSent,
-}: {
-  rejected: boolean;
-  reason?: string | null;
-  onSent: () => void;
-}) {
-  const t = useT();
-  const { data: me } = useMe();
-  const [name, setName] = useState(
-    me ? `${me.firstName ?? ""} ${me.lastName ?? ""}`.trim() : "",
-  );
-  const [dob, setDob] = useState("");
-  const [kind, setKind] = useState<string>(DOCUMENTS[0].value);
+  const kyc = useKyc();
+  const ids = {
+    name: useId(),
+    dob: useId(),
+    phone: useId(),
+    nationality: useId(),
+    line1: useId(),
+    line2: useId(),
+    city: useId(),
+    region: useId(),
+    postcode: useId(),
+    country: useId(),
+    type: useId(),
+    document: useId(),
+  };
+  const [form, setForm] = useState({
+    legal_full_name: "",
+    date_of_birth: "",
+    phone_number: "",
+    nationality: "",
+    address_line1: "",
+    address_line2: "",
+    city: "",
+    region: "",
+    postal_code: "",
+    country: "",
+  });
+  const [type, setType] = useState<"passport" | "national_id">("passport");
   const [file, setFile] = useState<File | null>(null);
-  const [fields, setFields] = useState<Record<string, string>>({});
   const [busy, setBusy] = useState(false);
-  const [sent, setSent] = useState(false);
-  const input = useRef<HTMLInputElement>(null);
+  const [problem, setProblem] = useState<string>();
+  const [notice, setNotice] = useState<string>();
 
-  const ready = name.trim().length >= 2 && dob.length === 10 && Boolean(file);
+  const set = (key: keyof typeof form) => (event: React.ChangeEvent<HTMLInputElement>) =>
+    setForm((current) => ({ ...current, [key]: event.target.value }));
 
-  async function submit() {
-    if (!file) return;
+  async function submit(event: React.FormEvent) {
+    event.preventDefault();
+    setProblem(undefined);
+    setNotice(undefined);
+    if (!file) return setProblem("Choose a photo or PDF of your document.");
+    if (file.size > 5 * 1024 * 1024) return setProblem("The document must be 5 MB or smaller.");
     setBusy(true);
-    setFields({});
-    const form = new FormData();
-    form.set("full_name", name.trim());
-    form.set("date_of_birth", dob);
-    form.set("document_type", kind);
-    form.set("document", file);
     try {
-      await api.upload("/kyc", form);
-      setSent(true);
+      const data = new FormData();
+      for (const [key, value] of Object.entries(form)) {
+        if (value.trim()) data.append(key, value.trim());
+      }
+      data.append("document_type", type);
+      data.append("document", file);
+      await submitKyc({ form: data });
+      setNotice("Your document is with the review team.");
       setFile(null);
-      if (input.current) input.current.value = "";
-      onSent();
-    } catch (e) {
-      if (e instanceof ApiError && Object.keys(e.fields).length)
-        setFields(e.fields);
-      else setFields({ document: errorMessage(e) });
+      await refreshAll();
+    } catch (cause) {
+      setProblem(errorMessage(cause));
     } finally {
       setBusy(false);
     }
   }
 
-  if (sent) {
-    return (
-      <Panel>
-        <PanelHead title={t("bank.identity.thanksTitle")} />
-        <p className="measure-tight text-sm text-slate">
-          {t("bank.identity.thanksBody")}
-        </p>
-      </Panel>
-    );
-  }
+  const status = kyc.data?.status ?? "not_submitted";
 
   return (
-    <Panel>
-      <PanelHead
-        title={
-          rejected
-            ? t("bank.identity.sendAgain")
-            : t("bank.identity.confirmTitle")
-        }
-      />
-      <p className="-mt-2 mb-6 text-sm text-slate">
-        {rejected
-          ? t("bank.identity.rejectedBody")
-          : t("bank.identity.formBody")}
-      </p>
+    <main className="flex flex-col gap-6 sm:gap-8">
+      <ScreenHeader label="Identity" back={{ href: "/banking/settings", label: "Settings" }} />
 
-      {rejected && reason ? (
-        <p
-          role="status"
-          className="mb-6 rounded-btn bg-butter/70 px-4 py-3 text-sm text-caution"
-        >
-          {reason}
-        </p>
-      ) : null}
-
-      <form
-        onSubmit={(e) => {
-          e.preventDefault();
-          if (ready && !busy) submit();
-        }}
-        className="flex flex-col gap-6"
-      >
-        <Field
-          label={t("bank.identity.fullName")}
-          htmlFor="full_name"
-          error={fields.full_name}
-          hint={t("bank.identity.fullNameHint")}
-        >
-          <TextInput
-            id="full_name"
-            autoComplete="name"
-            value={name}
-            invalid={Boolean(fields.full_name)}
-            onChange={(e) => setName(e.target.value)}
+      <Panel>
+        <PanelHead
+          title="Verification status"
+          action={
+            <StatusPill
+              tone={
+                status === "approved"
+                  ? "credit"
+                  : status === "rejected"
+                    ? "alert"
+                    : status === "pending_review"
+                      ? "info"
+                      : "neutral"
+              }
+            >
+              {label(status)}
+            </StatusPill>
+          }
+        />
+        {kyc.isLoading ? (
+          <Skeleton className="h-16 w-full" />
+        ) : kyc.error ? (
+          <ErrorState message={errorMessage(kyc.error)} onRetry={() => void refreshAll()} />
+        ) : (
+          <Facts
+            items={[
+              { label: "Status", value: label(status) },
+              {
+                label: "Submitted",
+                value: kyc.data?.latest_submission
+                  ? formatDate(kyc.data.latest_submission.created_at)
+                  : "Not submitted",
+              },
+              {
+                label: "Reviewed",
+                value: kyc.data?.reviewed_at ? formatDate(kyc.data.reviewed_at) : "Not reviewed",
+              },
+              {
+                label: "Reviewer's note",
+                value: kyc.data?.review_reason ?? "None",
+              },
+            ]}
           />
-        </Field>
+        )}
+      </Panel>
 
-        <Field
-          label={t("bank.identity.dob")}
-          htmlFor="date_of_birth"
-          error={fields.date_of_birth}
-          hint={t("bank.identity.dobHint")}
-        >
-          <TextInput
-            id="date_of_birth"
-            inputMode="numeric"
-            placeholder="1991-03-18"
-            maxLength={10}
-            value={dob}
-            invalid={Boolean(fields.date_of_birth)}
-            onChange={(e) => setDob(e.target.value.replace(/[^\d-]/g, ""))}
-          />
-        </Field>
-
-        <Field label={t("bank.identity.documentType")} htmlFor="document_type">
-          <Select
-            id="document_type"
-            value={kind}
-            onChange={(e) => setKind(e.target.value)}
-          >
-            {DOCUMENTS.map((doc) => (
-              <option key={doc.value} value={doc.value}>
-                {t(doc.labelKey)}
-              </option>
-            ))}
-          </Select>
-        </Field>
-
-        <Field
-          label={t("bank.identity.document")}
-          htmlFor="document"
-          error={fields.document}
-          hint={t("bank.identity.documentHint")}
-        >
-          <label
-            htmlFor="document"
-            className={`flex cursor-pointer items-center gap-3 rounded-btn border border-dashed px-4 py-5 text-sm transition-colors duration-200 ${
-              fields.document
-                ? "border-alert"
-                : "border-ink/25 hover:border-ink/45"
-            }`}
-          >
-            <FileUp
-              aria-hidden="true"
-              className="size-5 shrink-0 text-ink-soft"
-              strokeWidth={1.75}
-            />
-            <span className={file ? "font-medium" : "text-slate"}>
-              {file
-                ? file.name
-                : t("bank.identity.chooseFile")}
-            </span>
-            <input
-              ref={input}
-              id="document"
-              type="file"
-              accept={ACCEPTED.join(",")}
-              className="sr-only"
-              onChange={(e) => {
-                const chosen = e.target.files?.[0] ?? null;
-                if (chosen && !ACCEPTED.includes(chosen.type)) {
-                  setFields((f) => ({
-                    ...f,
-                    document: t("bank.identity.badType"),
-                  }));
-                  setFile(null);
-                  return;
-                }
-                if (chosen && chosen.size > MAX_BYTES) {
-                  setFields((f) => ({
-                    ...f,
-                    document: t("bank.identity.tooLarge"),
-                  }));
-                  setFile(null);
-                  return;
-                }
-                setFields((f) => ({ ...f, document: "" }));
-                setFile(chosen);
-              }}
-            />
-          </label>
-        </Field>
-
-        <div className="flex flex-wrap items-center justify-between gap-3 border-t border-line pt-6">
-          <p className="measure-tight flex items-start gap-3 text-sm text-slate">
-            <ShieldCheck
-              aria-hidden="true"
-              className="mt-0.5 size-4 shrink-0"
-              strokeWidth={1.75}
-            />
-            <span>{t("bank.identity.privacy")}</span>
-          </p>
-          <Action
-            type="submit"
-            busy={busy}
-            disabled={!ready}
-            className="shrink-0"
-          >
-            {t("bank.identity.send")}
-          </Action>
-        </div>
-      </form>
-    </Panel>
+      {status === "approved" ? null : (
+        <Panel>
+          <PanelHead title="Submit your identity document" />
+          <form onSubmit={submit} noValidate className="flex flex-col gap-4">
+            <div className="grid gap-4 sm:grid-cols-2">
+              <Field label="Legal full name" htmlFor={ids.name}>
+                <TextInput id={ids.name} value={form.legal_full_name} onChange={set("legal_full_name")} />
+              </Field>
+              <Field label="Date of birth" htmlFor={ids.dob}>
+                <TextInput id={ids.dob} type="date" value={form.date_of_birth} onChange={set("date_of_birth")} />
+              </Field>
+              <Field label="Phone number" htmlFor={ids.phone}>
+                <TextInput id={ids.phone} value={form.phone_number} onChange={set("phone_number")} autoComplete="tel" />
+              </Field>
+              <Field label="Nationality" htmlFor={ids.nationality}>
+                <TextInput id={ids.nationality} value={form.nationality} onChange={set("nationality")} />
+              </Field>
+              <Field label="Address" htmlFor={ids.line1}>
+                <TextInput id={ids.line1} value={form.address_line1} onChange={set("address_line1")} autoComplete="address-line1" />
+              </Field>
+              <Field label="Address line 2" htmlFor={ids.line2} optional>
+                <TextInput id={ids.line2} value={form.address_line2} onChange={set("address_line2")} autoComplete="address-line2" />
+              </Field>
+              <Field label="City" htmlFor={ids.city}>
+                <TextInput id={ids.city} value={form.city} onChange={set("city")} autoComplete="address-level2" />
+              </Field>
+              <Field label="Region" htmlFor={ids.region} optional>
+                <TextInput id={ids.region} value={form.region} onChange={set("region")} autoComplete="address-level1" />
+              </Field>
+              <Field label="Postal code" htmlFor={ids.postcode} optional>
+                <TextInput id={ids.postcode} value={form.postal_code} onChange={set("postal_code")} autoComplete="postal-code" />
+              </Field>
+              <Field label="Country" htmlFor={ids.country}>
+                <TextInput id={ids.country} value={form.country} onChange={set("country")} autoComplete="country-name" />
+              </Field>
+              <Field label="Document type" htmlFor={ids.type}>
+                <Select id={ids.type} value={type} onChange={(e) => setType(e.target.value as "passport" | "national_id")}>
+                  <option value="passport">Passport</option>
+                  <option value="national_id">National identity card</option>
+                </Select>
+              </Field>
+              <Field label="Document" htmlFor={ids.document} hint="JPEG, PNG or PDF, up to 5 MB.">
+                <input
+                  id={ids.document}
+                  type="file"
+                  accept="image/jpeg,image/png,application/pdf"
+                  onChange={(e) => setFile(e.target.files?.[0] ?? null)}
+                  className="w-full text-sm text-slate file:mr-3 file:rounded-pill file:border-0 file:bg-ink file:px-4 file:py-2 file:text-canvas"
+                />
+              </Field>
+            </div>
+            {problem ? <ErrorState message={problem} /> : null}
+            {notice ? (
+              <p role="status" className="rounded-btn bg-mint px-4 py-3 text-sm text-credit">
+                {notice}
+              </p>
+            ) : null}
+            <Action type="submit" busy={busy} className="self-start">
+              Send for review
+            </Action>
+          </form>
+        </Panel>
+      )}
+    </main>
   );
+}
+
+function label(status: string) {
+  switch (status) {
+    case "approved":
+      return "Approved";
+    case "rejected":
+      return "Rejected";
+    case "pending_review":
+      return "In review";
+    default:
+      return "Not submitted";
+  }
 }

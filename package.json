@@ -7,7 +7,11 @@
     "build": "next build",
     "start": "next start",
     "lint": "next lint",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "test:live": "vitest run tests/live.test.ts",
+    "api:generate": "node scripts/generate-api.mjs",
+    "api:probe": "node scripts/probe-all.mjs"
   },
   "dependencies": {
     "lucide-react": "1.47.0",
@@ -21,7 +25,9 @@
     "@types/node": "^22.10.0",
     "@types/react": "^19.0.0",
     "@types/react-dom": "^19.0.0",
+    "jsdom": "^31.3.0",
     "tailwindcss": "4.3.3",
-    "typescript": "^5.7.0"
+    "typescript": "^5.7.0",
+    "vitest": "^5.1.2"
   }
 }

@@ -1,5 +1,6 @@
 import { demoDocument, isDemo } from "./demo";
 import type { ApiErrorBody } from "./types";
+import { getToken, setToken as storeToken } from "@/lib/api/client";
 import { currentLocale } from "@/lib/i18n/store";
 import { msg } from "@/lib/i18n/translate";
 
@@ -18,8 +19,9 @@ import { msg } from "@/lib/i18n/translate";
  * looks like a bank.
  */
 
-export const API_URL =
-  process.env.NEXT_PUBLIC_API_URL?.replace(/\/$/, "") ?? "";
+export const API_URL = (
+  process.env.NEXT_PUBLIC_API_URL ?? "https://api.debrapay.com"
+).replace(/\/$/, "");
 
 /**
  * Whether the app has been pointed at a service at all. Every request is
@@ -28,6 +30,9 @@ export const API_URL =
  * as a missing endpoint instead of a missing setting.
  */
 export const isConfigured = API_URL !== "";
+// The production API is the default, so the app is connected in every
+// build. A build only falls back to the demo documents when that default
+// is deliberately replaced with an empty string.
 
 export class ApiError extends Error {
   constructor(
@@ -164,15 +169,17 @@ export function health() {
 export const SESSION_EXPIRED_EVENT = "debrapay:session-expired";
 
 /**
- * The access token lives in memory only. The refresh token is an
- * httpOnly cookie the browser holds and script cannot read, so a
- * reload costs one refresh call and an injected script gets nothing
- * worth stealing from storage.
+ * The access token is kept in `localStorage` by `lib/api/client`, so a
+ * reload does not sign the customer out. The service has no refresh
+ * route, so the token lasts for its stated hour and then the next
+ * request asks for a password again.
  */
-let accessToken: string | null = null;
-
 export function setAccessToken(token: string | null) {
-  accessToken = token;
+  storeToken(token);
+}
+
+function accessToken() {
+  return getToken();
 }
 
 async function refresh(): Promise<boolean> {
@@ -237,7 +244,8 @@ async function send(
   } else if (options.body !== undefined) {
     headers["Content-Type"] = "application/json";
   }
-  if (accessToken) headers.Authorization = `Bearer ${accessToken}`;
+  const token = accessToken();
+  if (token) headers.Authorization = `Bearer ${token}`;
   if (options.idempotencyKey)
     headers["Idempotency-Key"] = options.idempotencyKey;
   let res: Response;
@@ -269,7 +277,7 @@ async function send(
     if (!retried && (await refresh())) return send(method, path, options, true);
     // The token cannot be used again; do not let it linger in memory or
     // ride along on a request made after the redirect.
-    accessToken = null;
+    setAccessToken(null);
     if (typeof window !== "undefined") {
       window.dispatchEvent(new Event(SESSION_EXPIRED_EVENT));
     }

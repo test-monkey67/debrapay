@@ -9,7 +9,6 @@ import {
   Send,
   Wallet,
 } from "lucide-react";
-import { PotPortrait } from "@/components/app/pots";
 import {
   TransactionList,
   TransactionListSkeleton,
@@ -38,11 +37,11 @@ import {
   useAccounts,
   useDirectDebits,
   useMe,
-  usePots,
   useSpending,
   useStandingOrders,
   useTransactions,
 } from "@/lib/bank/hooks";
+import { useSavingsGoals } from "@/lib/api/hooks";
 import { useT } from "@/lib/i18n";
 import type { Account } from "@/lib/bank/types";
 
@@ -470,62 +469,74 @@ function ComingUp() {
 /* ---- Pots ------------------------------------------------------------ */
 
 /**
- * Pots as the guide's circular portraits: each is a ring that fills to
- * its target, on the tint the customer chose for it, with a satellite
- * docked on the perimeter that leads into it. Placed off the grid on a
- * wide screen, the way the constellation is on the home page.
+ * Savings goals, from `GET /v1/savings`. Pots are not built in the API,
+ * so this panel shows the one savings account that exists and never
+ * offers a pot the backend cannot create.
  */
 function Pots() {
-  const t = useT();
-  const { data, error, mutate } = usePots();
-  const offsets = ["", "lg:mt-10", "lg:mt-3", "lg:mt-14"];
+  const { data, error, mutate } = useSavingsGoals();
+  const goals = (data?.data ?? []).filter((goal) => goal.status === "active");
   return (
-    <section aria-label={t("bank.home.pots")} className="pt-2">
+    <section aria-label="Savings goals" className="pt-2">
       <div className="mb-6 flex items-end justify-between gap-4">
-        <h2 className="text-h3">{t("bank.home.yourPots")}</h2>
-        <TextLink href="/banking/savings">{t("bank.home.allSavings")}</TextLink>
+        <h2 className="text-h3">Your savings goals</h2>
+        <TextLink href="/banking/savings">All savings</TextLink>
       </div>
       {error ? (
         <ErrorState
-          message={t("bank.home.potsError")}
+          message="Savings goals could not be read."
           onRetry={() => mutate()}
         />
       ) : null}
       <ul
         hidden={Boolean(error)}
-        className="grid grid-cols-2 gap-x-4 gap-y-8 sm:grid-cols-4 sm:gap-6"
+        className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3"
       >
         {data
-          ? data.data.map((pot, i) => (
+          ? goals.map((goal, i) => (
               <li
-                key={pot.id}
-                className={`row-in ${offsets[i % offsets.length]}`}
+                key={goal.id}
+                className="row-in"
                 style={{ "--i": i } as CSSProperties}
               >
-                <PotPortrait pot={pot} index={i} />
+                <Link
+                  href={`/banking/savings/${goal.id}`}
+                  className="block rounded-btn border border-ink/10 p-4 transition-colors hover:border-ink/30 hover:bg-canvas/60"
+                >
+                  <span className="block font-medium">{goal.name}</span>
+                  <span className="tnum mt-1 block text-sm text-slate">
+                    {money(goal.saved_amount_minor)} of{" "}
+                    {money(goal.target_amount_minor)}
+                  </span>
+                  <span className="mt-3 block">
+                    <Bar value={goal.progressBasisPoints / 10_000} index={i} />
+                  </span>
+                </Link>
               </li>
             ))
-          : Array.from({ length: 4 }, (_, i) => (
-              <li key={i} className="flex flex-col items-center gap-3">
-                <Skeleton className="aspect-square w-full max-w-40 rounded-full" />
-                <Skeleton className="h-4 w-24" />
+          : Array.from({ length: 3 }, (_, i) => (
+              <li key={i} className="flex flex-col gap-3">
+                <Skeleton className="h-24 w-full" />
               </li>
             ))}
+        {data && goals.length === 0 ? (
+          <li className="text-sm text-slate sm:col-span-2 lg:col-span-3">
+            No savings goals yet. A goal puts money aside for something you
+            have named.
+          </li>
+        ) : null}
         {data ? (
-          <li
-            className="row-in flex flex-col items-center justify-start"
-            style={{ "--i": data.data.length } as CSSProperties}
-          >
+          <li className="row-in" style={{ "--i": goals.length } as CSSProperties}>
             <Link
-              href="/banking/savings?new=pot"
-              className="group flex aspect-square w-full max-w-40 flex-col items-center justify-center gap-2 rounded-full border-[1.5px] border-dashed border-ink/20 text-slate transition-colors duration-200 hover:border-ink/50 hover:text-ink"
+              href="/banking/savings"
+              className="group flex h-full min-h-24 items-center justify-center gap-2 rounded-btn border-[1.5px] border-dashed border-ink/20 text-slate transition-colors duration-200 hover:border-ink/50 hover:text-ink"
             >
               <Plus
                 aria-hidden="true"
-                className="size-6 transition-transform duration-300 ease-out-strong group-hover:rotate-90"
+                className="size-5 transition-transform duration-300 ease-out-strong group-hover:rotate-90"
                 strokeWidth={1.5}
               />
-              <span className="text-sm font-medium">{t("bank.home.newPot")}</span>
+              <span className="text-sm font-medium">New goal</span>
             </Link>
           </li>
         ) : null}
