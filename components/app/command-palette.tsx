@@ -12,7 +12,6 @@ import {
 import {
   ArrowRight,
   Banknote,
-  CircleUserRound,
   FileDown,
   PiggyBank,
   ReceiptText,
@@ -24,7 +23,6 @@ import {
 import useSWR from "swr";
 import { fetcher } from "@/lib/bank/client";
 import { formatDayMonth, signedMoney } from "@/lib/bank/format";
-import { usePayees } from "@/lib/bank/hooks";
 import type { Page, Transaction } from "@/lib/bank/types";
 import { primaryNav, secondaryNav } from "@/lib/bank/nav";
 import { useT } from "@/lib/i18n";
@@ -34,7 +32,6 @@ import type { MessageKey } from "@/lib/i18n/messages";
 type GroupKey =
   | "command.goTo"
   | "command.do"
-  | "command.pay"
   | "command.transactions";
 
 type Item = {
@@ -120,8 +117,8 @@ const ACTIONS: Action[] = [
 
 /**
  * Jump anywhere, or start something, from the keyboard. Pages and
- * actions are matched locally; payees and transactions come from the
- * API, so "sam" finds Sam as someone to pay and every payment to Sam.
+ * actions are matched locally; transactions come from the API, so
+ * "sam" finds every payment to Sam.
  *
  * It opens without animation. Something reached for many times a day
  * should arrive on the keystroke, and a transition there reads as lag.
@@ -141,7 +138,6 @@ export function CommandPalette({
   const [query, setQuery] = useState("");
   const [debounced, setDebounced] = useState("");
   const [active, setActive] = useState(0);
-  const { data: payees } = usePayees();
   const { data: txns } = useSWR<Page<Transaction>>(
     debounced.length >= 2
       ? `/v1/transactions?q=${encodeURIComponent(debounced)}&limit=5`
@@ -187,27 +183,11 @@ export function CommandPalette({
       ...action,
       label: t(action.labelKey),
     }));
-    const people: Item[] = (payees?.data ?? []).map((p) => ({
-      id: `y-${p.id}`,
-      group: "command.pay",
-      label: t("command.sendTo", { name: p.name }),
-      hint: `${p.bankName}`,
-      href: `/banking/send?to=${p.id}`,
-      icon: (
-        <CircleUserRound
-          aria-hidden="true"
-          className={iconClass}
-          strokeWidth={1.75}
-        />
-      ),
-      keywords: p.name,
-    }));
     const matches = (item: Item) =>
       !q || `${item.label} ${item.keywords ?? ""}`.toLowerCase().includes(q);
     const found: Item[] = [
       ...pages.filter(matches).slice(0, q ? 4 : 6),
       ...actions.filter(matches).slice(0, q ? 4 : 3),
-      ...(q ? people.filter(matches).slice(0, 4) : []),
     ];
     if (q.length >= 2) {
       for (const t of txns?.data ?? []) {
@@ -228,7 +208,7 @@ export function CommandPalette({
       }
     }
     return found;
-  }, [query, payees, txns, t]);
+  }, [query, txns, t]);
 
   useEffect(() => setActive(0), [query]);
 
@@ -241,7 +221,6 @@ export function CommandPalette({
   const groups = [
     "command.goTo",
     "command.do",
-    "command.pay",
     "command.transactions",
   ] as const;
   let index = -1;

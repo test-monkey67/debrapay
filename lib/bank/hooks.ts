@@ -11,7 +11,6 @@ import type {
   Customer,
   DirectDebit,
   FixedSaving,
-  Payee,
   Payment,
   Pot,
   Preferences,
@@ -185,12 +184,6 @@ export const useSpending = (month: string, accountId?: string) =>
     guarded(toSpending),
   );
 
-/**
- * People already paid. Nothing writes to this list directly any more:
- * the Send screen types the details on the form, and the server keeps a
- * payee from them, so this is only ever read, for "send again".
- */
-export const usePayees = () => use<List<Payee>>("/v1/payees");
 /**
  * One-off payments. The list is only ever asked for by state now — a
  * payment that is still being checked, or one waiting for a date — since
