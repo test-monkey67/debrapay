@@ -1220,6 +1220,8 @@ export const en = {
   "error.unconfigured": "This app is not pointed at Debrapay. Set NEXT_PUBLIC_API_URL and reload.",
   "error.network": "We could not reach Debrapay. Check your connection and try again.",
   "error.generic": "Something went wrong on our side. Please try again.",
+  "error.unavailable":
+    "This part of Debrapay is not open yet. Nothing was sent and nothing changed.",
   "error.invalidValue": "That value is not right.",
   "format.iban.required": "Enter the recipient's IBAN",
   "format.iban.country": "An IBAN starts with a two-letter country code",

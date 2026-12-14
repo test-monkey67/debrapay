@@ -10,7 +10,19 @@
  * so when it expires the app clears it and asks for a password again.
  */
 
-export const API_URL = (
+/**
+ * The browser calls this app's own `/api/backend`, which forwards to the
+ * service (`app/api/backend/[...path]/route.ts`). One origin for the app,
+ * so the service's list of allowed origins cannot decide whether the
+ * bank works, and the service's address is not in the page.
+ */
+export const API_URL = "/api/backend";
+
+/**
+ * The service itself. Server scripts and the live test suite use it; the
+ * browser never sees it.
+ */
+export const SERVICE_URL = (
   process.env.NEXT_PUBLIC_API_URL ?? "https://api.debrapay.com"
 ).replace(/\/+$/, "");
 

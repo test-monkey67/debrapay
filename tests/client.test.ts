@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
+  API_URL,
   ApiError,
   SESSION_EXPIRED_EVENT,
   getToken,
@@ -74,7 +75,7 @@ describe("requests", () => {
     stubFetch(json({ data: [], total: 0 }));
     await getV1Notifications({ limit: 5, offset: 0, unread_only: true });
     expect(calls[0].url).toBe(
-      "https://api.debrapay.com/v1/notifications?limit=5&offset=0&unread_only=true",
+      `${API_URL}/v1/notifications?limit=5&offset=0&unread_only=true`,
     );
     expect(calls[0].init.method).toBe("GET");
   });
@@ -83,14 +84,14 @@ describe("requests", () => {
     stubFetch(json({ data: [], total: 0 }));
     await getV1Notifications({ limit: 5, offset: undefined, unread_only: false });
     expect(calls[0].url).toBe(
-      "https://api.debrapay.com/v1/notifications?limit=5&unread_only=false",
+      `${API_URL}/v1/notifications?limit=5&unread_only=false`,
     );
   });
 
   it("sends JSON with a content type", async () => {
     stubFetch(json({ access_token: "t" }));
     await login({ body: { email: "a@b.c", password: "secret" } });
-    expect(calls[0].url).toBe("https://api.debrapay.com/auth/login");
+    expect(calls[0].url).toBe(`${API_URL}/auth/login`);
     expect(calls[0].init.method).toBe("POST");
     expect((calls[0].init.headers as Record<string, string>)["Content-Type"]).toBe(
       "application/json",

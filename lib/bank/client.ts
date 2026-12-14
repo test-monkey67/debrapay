@@ -1,4 +1,3 @@
-import { demoDocument, isDemo } from "./demo";
 import type { ApiErrorBody } from "./types";
 import { getToken, setToken as storeToken } from "@/lib/api/client";
 import { currentLocale } from "@/lib/i18n/store";
@@ -19,20 +18,46 @@ import { msg } from "@/lib/i18n/translate";
  * looks like a bank.
  */
 
-export const API_URL = (
+/**
+ * Where the service is, for the server. The browser never reads this and
+ * never calls it: every request goes to this app's own `/api/backend`,
+ * which `app/api/backend/[...path]/route.ts` forwards here. That keeps the
+ * browser on one origin, so the service's list of allowed origins cannot
+ * decide whether the bank works, and the address is not in the page.
+ */
+export const SERVICE_URL = (
   process.env.NEXT_PUBLIC_API_URL ?? "https://api.debrapay.com"
 ).replace(/\/$/, "");
+
+/** The path the browser calls. See `app/api/backend/[...path]/route.ts`. */
+export const API_URL = "/api/backend";
 
 /**
  * Whether the app has been pointed at a service at all. Every request is
  * refused with a plain explanation when this is false, rather than being
- * sent to the page's own origin and reported as a 404, which would read
- * as a missing endpoint instead of a missing setting.
+ * reported as a missing endpoint when the setting is what is missing.
  */
-export const isConfigured = API_URL !== "";
-// The production API is the default, so the app is connected in every
-// build. A build only falls back to the demo documents when that default
-// is deliberately replaced with an empty string.
+export const isConfigured = SERVICE_URL !== "";
+
+/**
+ * The collection roots with no route behind them. A member path inherits
+ * its collection's answer, so `/v1/withdrawals/42` is refused too.
+ */
+const NOT_SERVED = [
+  "/v1/cheques",
+  "/v1/withdrawals",
+  "/v1/savings/fixed",
+  "/v1/savings/products",
+  "/v1/transfers",
+  "/v1/payees",
+];
+
+function notServed(path: string) {
+  const base = path.split("?")[0];
+  return NOT_SERVED.some(
+    (prefix) => base === prefix || base.startsWith(`${prefix}/`),
+  );
+}
 
 export class ApiError extends Error {
   constructor(
@@ -212,28 +237,31 @@ async function send(
   options: Options,
   retried = false,
 ): Promise<unknown> {
-  // A build with no service address runs on the demo documents, so someone
-  // can reach the dashboard with any email and password. A write there is
-  // refused in words rather than silently dropped.
-  if (isDemo()) {
-    try {
-      return demoDocument(method, path, options.body);
-    } catch (error) {
-      throw new ApiError(
-        400,
-        "demo",
-        error instanceof Error
-          ? error.message
-          : "This is the demo build, so it cannot save changes.",
-      );
-    }
-  }
-
   if (!isConfigured) {
     throw new ApiError(
       0,
       "unconfigured",
       msg(currentLocale(), "error.unconfigured"),
+    );
+  }
+
+  /**
+   * Paths the service does not answer, in any method. The screens behind
+   * them are still drawn, because a customer should not be shown a feature
+   * that silently disappeared; the request stops here with a sentence
+   * instead of travelling and coming back as the framework's "Not Found".
+   *
+   * `/v1/transfers` is the one that could move money. The service's
+   * `/transfers` is a payment to a destination account number that asks for
+   * a card PIN; this app's transfer is money moving between the customer's
+   * own account and pots. Same word, different operation, so it is listed
+   * here rather than mapped onto the wrong one.
+   */
+  if (notServed(path)) {
+    throw new ApiError(
+      501,
+      "unavailable",
+      msg(currentLocale(), "error.unavailable"),
     );
   }
 

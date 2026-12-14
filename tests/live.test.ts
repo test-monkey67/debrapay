@@ -1,5 +1,5 @@
 import { beforeAll, describe, expect, it } from "vitest";
-import { API_URL, ApiError, setToken } from "@/lib/api/client";
+import { SERVICE_URL, ApiError, setToken } from "@/lib/api/client";
 import * as API from "@/lib/api/endpoints";
 
 /**
@@ -38,7 +38,7 @@ async function status(fn: () => Promise<unknown>) {
 
 describe.skipIf(!LIVE)("live customer journey", () => {
   beforeAll(() => {
-    expect(API_URL).toContain("api.debrapay.com");
+    expect(SERVICE_URL).toContain("api.debrapay.com");
   });
 
   it("refuses a protected route without a token", async () => {
@@ -194,7 +194,7 @@ describe.skipIf(!LIVE)("live customer journey", () => {
 
     // A movement without an idempotency key is a validation failure.
     const missingKey = await status(async () => {
-      const response = await fetch(`${API_URL}/v1/savings/${goal.id}/contributions`, {
+      const response = await fetch(`${SERVICE_URL}/v1/savings/${goal.id}/contributions`, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",

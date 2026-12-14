@@ -6,13 +6,7 @@ import { Suspense, useId, useState } from "react";
 import { Eye, EyeOff } from "lucide-react";
 import { AuthHeading, FormError } from "@/components/app/auth-bits";
 import { Action, Field, TextInput } from "@/components/app/ui";
-import {
-  api,
-  errorMessage,
-  isConfigured,
-  setAccessToken,
-} from "@/lib/bank/client";
-import { enableDemo } from "@/lib/bank/demo";
+import { api, errorMessage, setAccessToken } from "@/lib/bank/client";
 import type { LoginDocument } from "@/lib/bank/trust";
 import { useT } from "@/lib/i18n";
 
@@ -29,9 +23,9 @@ export default function LoginPage() {
  *
  * The service answers a successful sign-in with a bearer token and the
  * customer it belongs to. There is no challenge step and no refresh
- * route, so the token is held in memory for the life of the tab and the
- * customer signs in again after it expires. It is never written to
- * storage and never logged.
+ * route, so the token lasts for its stated hour and the customer signs in
+ * again after it expires. It is kept in `localStorage` so a reload does
+ * not sign them out, and it is never logged.
  */
 function Login() {
   const t = useT();
@@ -54,15 +48,6 @@ function Login() {
     }
     setBusy(true);
     setError(undefined);
-
-    // No service is configured in this build, so any address and password
-    // open the demo account. Nothing is sent anywhere.
-    if (!isConfigured) {
-      enableDemo();
-      setAccessToken("demo");
-      router.replace(next);
-      return;
-    }
 
     try {
       const res = await api.post<LoginDocument>(

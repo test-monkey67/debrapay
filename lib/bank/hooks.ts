@@ -7,20 +7,16 @@ import type {
   Account,
   AppNotification,
   Card,
-  Cheque,
   Customer,
   DirectDebit,
-  FixedSaving,
   Payment,
   Pot,
   Preferences,
-  SavingsProduct,
   SpendingInsight,
   StandingOrder,
   Statement,
   StatementDetail,
   Transaction,
-  Withdrawal,
 } from "./types";
 import type {
   Conversion,
@@ -202,20 +198,6 @@ export const useCards = () => use<List<Card>>("/v1/cards");
 export const usePots = () =>
   useMapped<unknown, List<Pot>>(DASHBOARD_ROUTES.pots, guarded(toPots));
 export const usePot = (id: string) => use<Pot>(`/v1/pots/${id}`);
-export const useProducts = () =>
-  use<List<SavingsProduct>>("/v1/savings/products");
-export const useFixedSavings = () =>
-  use<List<FixedSaving>>("/v1/savings/fixed");
-export const useFixedSaving = (id: string) =>
-  use<FixedSaving>(`/v1/savings/fixed/${id}`);
-export const useWithdrawals = () => use<List<Withdrawal>>("/v1/withdrawals");
-export const useWithdrawal = (id: string) =>
-  use<Withdrawal>(`/v1/withdrawals/${id}`);
-export const useCheques = () =>
-  use<List<Cheque>>("/v1/cheques", {
-    refreshInterval: (data?: List<Cheque>) =>
-      data?.data.some((c) => c.status === "submitted") ? 15_000 : 0,
-  });
 
 export const useStatements = (accountId?: string) =>
   use<List<Statement>>(
